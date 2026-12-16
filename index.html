@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>现场施工日志工作台</title>
+<style>
+:root{
+  --bg:#f2f5f9; --panel:#fff; --line:#e2e8f0; --line-2:#eef2f7;
+  --text:#16202b; --muted:#6a7887; --muted-2:#8d9aa8;
+  --brand:#1a4f8a; --brand-2:#2f7fd1; --brand-soft:#e8f1fb;
+  --accent:#e07a2f; --ok:#1a9b70; --warn:#d19b00; --bad:#d0473f;
+  --r:12px; --r-sm:9px;
+  --sh:0 1px 2px rgba(20,40,70,.05),0 10px 26px -16px rgba(20,40,70,.24);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  background:var(--bg); color:var(--text); font-size:14px; line-height:1.62;
+  -webkit-font-smoothing:antialiased; display:flex; min-height:100vh;
+}
+h1,h2,h3,h4,p{margin:0}
+button{font-family:inherit}
+input,select,textarea{font-family:inherit;font-size:13px;color:inherit}
+::selection{background:#cfe3fa}
+
+/* ---------- 侧栏 ---------- */
+.sidebar{
+  width:226px; flex:0 0 226px; height:100vh; position:sticky; top:0;
+  background:linear-gradient(180deg,#0e1d2f 0%,#0b1726 100%);
+  color:#c8d6e5; display:flex; flex-direction:column; z-index:30;
+}
+.brand{display:flex;gap:10px;align-items:center;padding:17px 16px 15px;border-bottom:1px solid rgba(255,255,255,.07)}
+.logo{
+  width:34px;height:34px;flex:0 0 34px;border-radius:9px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#2f7fd1,#1a4f8a);color:#fff;font-weight:700;font-size:15px;
+  box-shadow:0 4px 12px -4px rgba(47,127,209,.8)
+}
+.brand-txt{display:flex;flex-direction:column;min-width:0}
+.brand-txt strong{font-size:13.5px;color:#eaf2fb;letter-spacing:.3px;white-space:nowrap}
+.brand-txt span{font-size:11px;color:#7f93a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{flex:1;overflow:auto;padding:10px 9px;display:flex;flex-direction:column;gap:2px}
+.nav-btn{
+  display:flex;align-items:center;gap:9px;width:100%;padding:9px 11px;border:0;border-radius:8px;
+  background:transparent;color:#a9bbcd;font-size:13px;cursor:pointer;text-align:left;transition:.15s
+}
+.nav-btn i{font-style:normal;width:16px;text-align:center;opacity:.8;font-size:13px}
+.nav-btn:hover{background:rgba(255,255,255,.06);color:#e6eff8}
+.nav-btn.active{background:linear-gradient(90deg,rgba(47,127,209,.28),rgba(47,127,209,.08));color:#fff;box-shadow:inset 2px 0 0 #2f7fd1}
+.side-foot{padding:12px 12px 14px;border-top:1px solid rgba(255,255,255,.07)}
+.side-hint{margin-top:7px;font-size:10.5px;color:#6d8095;line-height:1.4}
+
+/* ---------- 主区 ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  height:62px;flex:0 0 62px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20
+}
+.tb-left h2{font-size:15px;font-weight:600;letter-spacing:.2px}
+.tb-left p{font-size:11.5px;color:var(--muted-2);margin-top:1px}
+.tb-right{display:flex;align-items:center;gap:10px}
+.state{font-size:11.5px;color:var(--ok);display:flex;align-items:center;gap:5px}
+.state::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.state.dirty{color:var(--warn)}
+.views{flex:1;min-width:0}
+.view{display:none;padding:18px 22px 70px}
+.view.active{display:block}
+#view-wall{padding:0}
+.ct{font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.ct::before{content:"";width:3px;height:13px;border-radius:2px;background:linear-gradient(180deg,#2f7fd1,#1a4f8a)}
+.ct .ct-r{margin-left:auto;font-weight:400;font-size:11.5px;color:var(--muted-2)}
+
+/* ---------- 卡片/网格 ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.pad{padding:16px 18px}
+.grid{display:grid;gap:13px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.mt{margin-top:13px}
+.mt-s{margin-top:8px}
+
+/* ---------- 大屏 ---------- */
+.wall{
+  min-height:calc(100vh - 62px);
+  background:radial-gradient(1100px 520px at 12% -12%,#204a7c 0%,transparent 62%),
+             radial-gradient(900px 500px at 92% 4%,#1b3a5f 0%,transparent 60%),
+             linear-gradient(180deg,#0b1726,#0d1c2d 60%,#0a1522);
+  color:#dfe9f4;padding:22px 24px 46px;
+}
+.wall-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.wall-head h1{font-size:22px;font-weight:650;letter-spacing:.5px;color:#fff}
+.wall-sub{font-size:12px;color:#88a0b8;margin-top:5px;display:flex;gap:14px;flex-wrap:wrap}
+.wall-sub b{color:#b9cfe4;font-weight:500}
+.range{display:flex;gap:6px;background:rgba(255,255,255,.05);padding:4px;border-radius:9px;border:1px solid rgba(120,170,230,.16)}
+.range button{
+  border:0;background:transparent;color:#8ba3ba;font-size:12px;padding:5px 11px;border-radius:6px;cursor:pointer;transition:.15s
+}
+.range button.on{background:linear-gradient(145deg,#2f7fd1,#1a4f8a);color:#fff;box-shadow:0 3px 10px -4px rgba(47,127,209,.9)}
+.wall .card{background:linear-gradient(160deg,rgba(47,127,209,.13),rgba(255,255,255,.028));border-color:rgba(120,170,230,.18);box-shadow:none;backdrop-filter:blur(4px)}
+.wall .ct{color:#d8e6f4}
+.wall .ct::before{background:linear-gradient(180deg,#5aa9f0,#2f7fd1)}
+.wall .ct .ct-r{color:#7e96ad}
+.kpi{padding:14px 15px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-26px;top:-26px;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle,rgba(90,169,240,.22),transparent 70%)}
+.kpi .k-lab{font-size:11.5px;color:#8ba3ba;letter-spacing:.4px}
+.kpi .k-val{font-size:26px;font-weight:650;color:#fff;line-height:1.25;margin-top:3px;font-variant-numeric:tabular-nums}
+.kpi .k-val small{font-size:12px;font-weight:400;color:#8ba3ba;margin-left:4px}
+.kpi .k-sub{font-size:11px;color:#7c93a9;margin-top:2px}
+
+/* ---------- KPI（浅色页） ---------- */
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:13px 15px;box-shadow:var(--sh)}
+.stat b{display:block;font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.3}
+.stat span{font-size:11.5px;color:var(--muted-2)}
+
+/* ---------- 按钮 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid #d6dfea;background:#fff;color:var(--text);border-radius:8px;
+  padding:8px 14px;font-size:13px;cursor:pointer;transition:.15s;white-space:nowrap
+}
+.btn:hover{border-color:#b9c8d9;background:#f7fafd}
+.btn-primary{background:linear-gradient(145deg,#2f7fd1,#1a4f8a);border-color:#1a4f8a;color:#fff;box-shadow:0 6px 16px -8px rgba(26,79,138,.9)}
+.btn-primary:hover{background:linear-gradient(145deg,#3689dc,#1d5a9c)}
+.btn-ghost{background:transparent;border-color:rgba(255,255,255,.16);color:#b9cbdd}
+.btn-ghost:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3)}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:7px}
+.btn-danger{color:var(--bad);border-color:#f0cfcd}
+.btn-danger:hover{background:#fdf3f2;border-color:#e5b3ae}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.rec{background:#fdecea;border-color:#e9b6b1;color:#b03b32;animation:pulse 1.4s ease-in-out infinite}
+.btn.rec:hover{background:#fbe0dd;border-color:#dfa19b}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(208,71,63,.35)}50%{box-shadow:0 0 0 7px rgba(208,71,63,0)}}
+
+/* ---------- 表单 ---------- */
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:11.5px;color:var(--muted)}
+input[type=text],input[type=date],input[type=number],input:not([type]),select,textarea{
+  width:100%;padding:7px 9px;border:1px solid #d7dfe9;border-radius:7px;background:#fff;
+  color:inherit;outline:none;transition:.15s;line-height:1.5
+}
+input:focus,select:focus,textarea:focus{border-color:#8cb8e6;box-shadow:0 0 0 3px rgba(47,127,209,.12)}
+textarea{resize:vertical;min-height:70px}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%238d9aa8'/></svg>");background-repeat:no-repeat;background-position:right 9px center;padding-right:26px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;box-shadow:var(--sh)}
+.toolbar input,.toolbar select{width:auto;min-width:120px;padding:6px 9px;font-size:12.5px}
+.toolbar .spacer{flex:1}
+.hint{font-size:11.5px;color:var(--muted-2);line-height:1.5}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row-end{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+
+/* ---------- 表格 ---------- */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{
+  text-align:left;font-weight:600;font-size:11.5px;color:var(--muted);letter-spacing:.3px;
+  padding:8px 10px;background:#f7f9fc;border-bottom:1px solid var(--line);white-space:nowrap
+}
+td{padding:6px 10px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fafcfe}
+table input,table select{padding:5px 7px;font-size:12.5px;border-color:#e0e7f0;background:#fcfdff}
+table input:focus,table select:focus{background:#fff}
+.tbl-wrap{overflow-x:auto;margin:0 -18px;padding:0 18px}
+.tbl-del{border:0;background:transparent;color:#b9c4d0;cursor:pointer;font-size:15px;padding:0 4px;line-height:1}
+.tbl-del:hover{color:var(--bad)}
+.row-add{margin-top:9px}
+
+/* ---------- 标签 ---------- */
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:1px 7px;border-radius:20px;background:var(--brand-soft);color:#215d9e;white-space:nowrap}
+.tag.g{background:#e7f6f0;color:#157a58}
+.tag.y{background:#fdf4e0;color:#8a6500}
+.tag.r{background:#fdeceb;color:#a8352e}
+.tag.n{background:#eef1f5;color:#5f6c7a}
+
+/* ---------- 日志卡 ---------- */
+.log{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:11px;overflow:hidden}
+.log-head{display:flex;align-items:center;gap:14px;padding:12px 16px;cursor:pointer;transition:.15s}
+.log-head:hover{background:#fafcff}
+.log-date{flex:0 0 90px;display:flex;flex-direction:column;line-height:1.25}
+.log-date b{font-size:14px;font-variant-numeric:tabular-nums}
+.log-date span{font-size:10.5px;color:var(--muted-2)}
+.log-main{flex:1;min-width:0}
+.log-sum{font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.log-meta{margin-top:4px;display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted-2)}
+.log-meta em{font-style:normal;color:#3f4b58}
+.log-acts{display:flex;gap:6px;flex:0 0 auto}
+.chev{color:#b6c2cf;transition:.2s;font-size:11px}
+.log.open .chev{transform:rotate(90deg)}
+.log-body{display:none;border-top:1px solid var(--line);padding:14px 16px 16px;background:#fcfdff}
+.log.open .log-body{display:block}
+.blk{margin-bottom:14px}
+.blk:last-child{margin-bottom:0}
+.blk h4{font-size:12px;color:#3c4a58;margin-bottom:6px;font-weight:600;display:flex;gap:8px;align-items:center}
+.blk h4 s{text-decoration:none;color:var(--muted-2);font-weight:400;font-size:11px}
+.empty{padding:26px 10px;text-align:center;color:#9aa7b4;font-size:12.5px}
+.empty-lg{padding:52px 10px}
+.empty-lg b{display:block;color:#7c8b99;font-size:13.5px;margin-bottom:5px}
+
+/* ---------- 影像 ---------- */
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.media-item{position:relative;aspect-ratio:4/3;border-radius:9px;overflow:hidden;background:#e9eef4;cursor:zoom-in;border:1px solid rgba(0,0,0,.05)}
+.media-item img,.media-item video{width:100%;height:100%;object-fit:cover;display:block}
+.media-item .badge{
+  position:absolute;left:6px;top:6px;background:rgba(8,16,26,.66);color:#fff;font-size:10px;
+  padding:1px 6px;border-radius:5px;backdrop-filter:blur(4px)
+}
+.media-item .cap{
+  position:absolute;left:0;right:0;bottom:0;padding:16px 7px 5px;font-size:10.5px;color:#fff;
+  background:linear-gradient(transparent,rgba(6,12,20,.8));white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.media-empty{border:1px dashed rgba(120,170,230,.3);border-radius:10px;padding:26px;text-align:center;color:#7e96ad;font-size:12px}
+.lightbox{position:fixed;inset:0;background:rgba(6,11,18,.94);display:none;z-index:90;flex-direction:column;align-items:center;justify-content:center;padding:40px}
+.lightbox.on{display:flex}
+.lightbox img,.lightbox video{max-width:92vw;max-height:82vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.lightbox .lb-cap{color:#c9d6e3;font-size:12.5px;margin-top:12px}
+.lightbox .lb-x{position:absolute;right:22px;top:16px;color:#fff;font-size:26px;cursor:pointer;opacity:.7}
+.lightbox .lb-x:hover{opacity:1}
+
+/* ---------- 图表 ---------- */
+.chart{width:100%}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.ax{font-size:10px;fill:#94a2b0}
+.wall .ax{fill:#7e96ad}
+.grid-l{stroke:#e9eef4;stroke-width:1}
+.wall .grid-l{stroke:rgba(120,170,230,.14)}
+.hbars{display:flex;flex-direction:column;gap:9px}
+.hb{font-size:12px}
+.hb-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;color:#45525f}
+.wall .hb-top{color:#c2d3e4}
+.hb-top b{font-variant-numeric:tabular-nums;font-weight:600}
+.hb-bar{height:8px;border-radius:5px;background:#eef2f7;overflow:hidden}
+.wall .hb-bar{background:rgba(255,255,255,.09)}
+.hb-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,#2f7fd1,#5aa9f0);transition:width .4s}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:11px;color:var(--muted)}
+.wall .legend{color:#8ba3ba}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.donut-wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.donut-wrap svg{width:132px;height:132px;flex:0 0 132px}
+
+/* ---------- 提示 ---------- */
+.toast{
+  position:fixed;left:50%;bottom:30px;transform:translate(-50%,16px);z-index:100;
+  background:#12324f;color:#fff;font-size:13px;padding:9px 18px;border-radius:9px;
+  box-shadow:0 12px 34px -10px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:.25s
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.banner{
+  display:flex;align-items:center;gap:10px;background:#fff8e8;border:1px solid #f3ddab;color:#7a5c00;
+  padding:9px 13px;border-radius:9px;font-size:12.5px;margin-bottom:12px
+}
+.banner .spacer{flex:1}
+details.set{border-top:1px solid var(--line-2);padding-top:12px;margin-top:4px}
+details.set summary{cursor:pointer;font-size:12.5px;color:#3c4a58;font-weight:600;outline:none}
+details.set[open] summary{margin-bottom:10px}
+.taglist{display:flex;flex-wrap:wrap;gap:6px}
+.taglist .tg{display:inline-flex;align-items:center;gap:5px;background:#f2f6fb;border:1px solid #e2eaf3;border-radius:7px;padding:3px 4px 3px 9px;font-size:12px}
+.taglist .tg button{border:0;background:transparent;color:#a8b4c1;cursor:pointer;font-size:14px;line-height:1;padding:0 3px}
+.taglist .tg button:hover{color:var(--bad)}
+
+/* ---------- 响应式 ---------- */
+@media(max-width:1440px){ .g6{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media(max-width:1180px){
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g5{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  body{flex-direction:column}
+  .sidebar{width:100%;flex:none;height:auto;position:static;flex-direction:row;align-items:center;overflow-x:auto}
+  .brand{display:none}
+  .nav{flex-direction:row;overflow:auto;padding:8px}
+  .nav-btn{white-space:nowrap;width:auto}
+  .side-foot{display:none}
+  .topbar{height:auto;padding:10px 14px;flex-wrap:wrap;gap:8px;position:static}
+  .view{padding:14px 14px 60px}
+  .g2,.g3,.g4,.g5,.g6{grid-template-columns:1fr}
+  .log-head{flex-wrap:wrap}
+  .log-date{flex:0 0 auto}
+  .wall{padding:16px 14px 40px}
+}
+@media(max-width:680px){
+  body{font-size:13.5px}
+  .wall{padding:14px 12px 34px}
+  .wall-head h1{font-size:18px}
+  .wall-sub{font-size:11px;gap:6px 10px}
+  .range{width:100%;justify-content:space-between}
+  .kpi .k-val{font-size:21px}
+  .grid{gap:10px}
+  .pad{padding:13px}
+  .toolbar{padding:9px 10px;gap:6px}
+  .toolbar input,.toolbar select{min-width:0;flex:1 1 44%}
+  .toolbar .spacer{display:none}
+  .toolbar .btn{flex:1 1 auto}
+  .btn{padding:7px 11px;font-size:12.5px}
+  .log-head{padding:11px 12px;gap:9px}
+  .log-date{flex:0 0 auto;flex-direction:row;gap:8px;align-items:baseline}
+  .log-date b{font-size:13px}
+  .log-acts{width:100%;justify-content:flex-end}
+  .log-body{padding:12px}
+  .tbl-wrap{margin:0 -13px;padding:0 13px}
+  .tbl-wrap table{min-width:600px}
+  .media-grid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+  .donut-wrap svg{width:110px;height:110px;flex:0 0 110px}
+  .entry-actions{position:sticky;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:10px 0;margin-top:14px;z-index:10}
+  .entry-actions .btn{flex:1}
+  .topbar{padding:9px 12px}
+  .tb-left h2{font-size:14px}
+  .tb-right .state{display:none}
+}
+@media print{
+  .sidebar,.topbar,.log-acts,.toolbar,.entry-actions,.banner{display:none!important}
+  body{display:block;background:#fff}
+  .view{display:none!important}
+  .view.active{display:block!important;padding:0}
+  .card,.log{box-shadow:none;break-inside:avoid}
+  .log-body{display:block!important}
+}
+</style>
+<style id="hidePlatformOverlayStyle">
+/* 彻底隐藏渲染平台注入的浮层（右下角“豆包 AI 生成”角标、评论层） */
+iframe#miaoda-html-comment,
+iframe[src*="comment.doubao.link"],
+#ccm-global-overlay-container,
+.ccm-global-overlay,
+.ccm-watermark { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+</style>
+</head><body>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">施</div>
+    <div class="brand-txt">
+      <strong>施工日志工作台</strong>
+      <span id="brandProject">未命名项目</span>
+    </div>
+  </div>
+  <nav class="nav" id="nav">
+    <button class="nav-btn active" data-view="wall"><i>▤</i>总览大屏</button>
+    <button class="nav-btn" data-view="logs"><i>▦</i>日志台账</button>
+    <button class="nav-btn" data-view="entry"><i>✎</i>每日录入</button>
+    <button class="nav-btn" data-view="media"><i>◫</i>影像库</button>
+    <button class="nav-btn" data-view="settings"><i>⚙</i>基础设置</button>
+  </nav>
+  <div class="side-foot">
+    <button class="btn btn-ghost btn-sm" id="btnExportTop" style="width:100%">导出备份</button>
+    <div class="side-hint" id="sideHint">数据仅保存在本机浏览器</div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="tb-left">
+      <h2 id="tbTitle">总览大屏</h2>
+      <p id="tbSub">—</p>
+    </div>
+    <div class="tb-right">
+      <span class="state" id="saveState">已保存</span>
+      <button class="btn btn-sm" id="btnQuickAdd">＋ 今日记录</button>
+    </div>
+  </header>
+
+  <div class="views">
+
+    <!-- ================= 总览大屏 ================= -->
+    <section class="view active" id="view-wall">
+      <div class="wall">
+        <div class="wall-head">
+          <div>
+            <h1 id="wallProject">未命名项目</h1>
+            <div class="wall-sub" id="wallMeta"></div>
+          </div>
+          <div class="range" id="wallRange">
+            <button data-range="month" class="on">本月</button>
+            <button data-range="last">上月</button>
+            <button data-range="year">本年</button>
+            <button data-range="all">全部</button>
+          </div>
+        </div>
+        <div class="grid g6" id="wallKpis"></div>
+        <div class="grid g2 mt">
+          <div class="card pad"><h3 class="ct">人员投入趋势<span class="ct-r" id="peopleRange">人</span></h3><div class="chart" id="chartPeople"></div></div>
+          <div class="card pad"><h3 class="ct">机械台班投入<span class="ct-r" id="machineRange">台班</span></h3><div class="chart" id="chartMachine"></div></div>
+        </div>
+        <div class="grid g3 mt">
+          <div class="card pad"><h3 class="ct">分部分项工作量<span class="ct-r">按类别</span></h3><div id="chartParts"></div></div>
+          <div class="card pad"><h3 class="ct">劳务队人员占比<span class="ct-r">人·天</span></h3><div id="chartTeams"></div></div>
+          <div class="card pad"><h3 class="ct">安全质量问题<span class="ct-r">条</span></h3><div id="chartSafety"></div></div>
+        </div>
+        <div class="card pad mt"><h3 class="ct">近期形象记录<span class="ct-r">最新 8 条</span></h3><div class="media-grid" id="wallMedia"></div></div>
+      </div>
+    </section>
+
+    <!-- ================= 日志台账 ================= -->
+    <section class="view" id="view-logs">
+      <div class="toolbar">
+        <input type="date" id="fFrom" title="起始日期">
+        <span class="hint">至</span>
+        <input type="date" id="fTo" title="结束日期">
+        <select id="fCat"><option value="">全部类别</option></select>
+        <select id="fTeam"><option value="">全部劳务队</option></select>
+        <input type="text" id="fKey" placeholder="搜索部位 / 工序 / 内容" style="min-width:170px">
+        <button class="btn btn-sm" id="btnResetFilter">重置</button>
+        <div class="spacer"></div>
+        <button class="btn btn-sm" id="btnExportCsv">导出 CSV</button>
+        <button class="btn btn-sm" id="btnPrint">打印当前</button>
+      </div>
+      <div class="row mt-s" id="logStat" style="font-size:12px;color:var(--muted)"></div>
+      <div id="logList" style="margin-top:10px"></div>
+    </section>
+
+    <!-- ================= 每日录入 ================= -->
+    <section class="view" id="view-entry">
+      <div class="banner" id="entryBanner" style="display:none">
+        <span id="entryBannerTxt"></span><span class="spacer"></span>
+        <button class="btn btn-sm" id="btnCancelEdit">取消编辑</button>
+      </div>
+
+      <div class="card pad">
+        <h3 class="ct">粘贴文字 / 语音转写，一键解析<span class="ct-r">识别后请核对再保存</span></h3>
+        <textarea id="parseInput" rows="4" placeholder="把你晚上发的文字、语音转出来的文字整段粘进来，例如：
+2026年12月15日 晴 -4~6℃
+桥梁一队12人，3#墩墩柱钢筋绑扎完成1根
+桥梁二队8人，4#盖梁模板安装
+旋挖钻机1台、25t汽车吊1台、罐车4台
+路基K12+300~K12+420填筑1200方
+安全：3#墩临边防护缺失，已整改"></textarea>
+        <div class="row mt-s">
+          <button class="btn btn-sm" id="btnMic">🎤 语音口述</button>
+          <button class="btn btn-primary btn-sm" id="btnParse">解析并填入</button>
+          <span class="hint" id="micHint">也可以粘贴 JSON 直接导入；语音口述需联网，不能用时把语音文件发给我转写</span>
+        </div>
+      </div>
+
+      <div class="grid g4 mt">
+        <div class="field"><label>施工日期</label><input type="date" id="eDate"></div>
+        <div class="field"><label>天气</label><input type="text" id="eWeather" placeholder="晴 / 多云 / 小雨"></div>
+        <div class="field"><label>最低温 ℃</label><input type="number" id="eLow" placeholder="-5"></div>
+        <div class="field"><label>最高温 ℃</label><input type="number" id="eHigh" placeholder="7"></div>
+      </div>
+
+      <div class="card pad mt">
+        <h3 class="ct">① 人员与劳务队</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th style="width:16%">劳务队</th><th style="width:14%">工种/班组</th><th style="width:10%">人数</th>
+              <th>当日作业内容</th><th style="width:42px"></th>
+            </tr></thead>
+            <tbody id="tbTeams" data-key="teams"></tbody>
+          </table>
+        </div>
+        <button class="btn btn-sm row-add" data-add="teams">＋ 添加人员</button>
+      </div>
+
+      <div class="card pad mt">
+        <h3 class="ct">② 机械台班</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th style="width:22%">设备名称</th><th style="width:18%">型号</th><th style="width:9%">数量</th>
+              <th style="width:11%">台班</th><th style="width:14%">权属</th><th>使用部位 / 备注</th><th style="width:42px"></th>
+            </tr></thead>
+            <tbody id="tbMachines" data-key="machines"></tbody>
+          </table>
+        </div>
+        <button class="btn btn-sm row-add" data-add="machines">＋ 添加机械</button>
+      </div>
+
+      <div class="card pad mt">
+        <h3 class="ct">③ 分部分项工程量</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th style="width:12%">类别</th><th style="width:18%">部位</th><th style="width:19%">工序</th>
+              <th style="width:10%">数量</th><th style="width:9%">单位</th><th style="width:12%">桩号</th><th>备注</th><th style="width:42px"></th>
+            </tr></thead>
+            <tbody id="tbItems" data-key="items"></tbody>
+          </table>
+        </div>
+        <button class="btn btn-sm row-add" data-add="items">＋ 添加工程量</button>
+      </div>
+
+      <div class="card pad mt">
+        <h3 class="ct">④ 安全质量与问题</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th style="width:14%">类型</th><th>内容描述</th><th style="width:14%">状态</th><th style="width:42px"></th>
+            </tr></thead>
+            <tbody id="tbSafety" data-key="safety"></tbody>
+          </table>
+        </div>
+        <button class="btn btn-sm row-add" data-add="safety">＋ 添加问题</button>
+      </div>
+
+      <div class="card pad mt">
+        <h3 class="ct">⑤ 影像与备注<span class="ct-r" id="photoCount">0 个</span></h3>
+        <div class="row">
+          <button class="btn btn-sm" id="btnPickMedia">＋ 上传照片 / 视频</button>
+          <span class="hint">影像保存在浏览器本地数据库，可随记录一起备份导出</span>
+        </div>
+        <div class="media-grid mt-s" id="entryMedia"></div>
+        <div class="field mt" style="margin-top:12px">
+          <label>原始记录（自己留存的文字备忘）</label>
+          <textarea id="eRaw" rows="3" placeholder="可直接粘贴当晚发出的原文"></textarea>
+        </div>
+      </div>
+
+      <div class="row-end entry-actions">
+        <button class="btn" id="btnResetDraft">清空表单</button>
+        <button class="btn btn-primary" id="btnSaveRecord">保存当日记录</button>
+      </div>
+    </section>
+
+    <!-- ================= 影像库 ================= -->
+    <section class="view" id="view-media">
+      <div class="toolbar">
+        <input type="date" id="mFrom"><span class="hint">至</span><input type="date" id="mTo">
+        <select id="mType"><option value="">全部类型</option><option value="image">仅照片</option><option value="video">仅视频</option></select>
+        <button class="btn btn-sm" id="btnMediaReset">重置</button>
+        <div class="spacer"></div>
+        <span class="hint" id="mediaStat"></span>
+      </div>
+      <div id="mediaList" class="mt"></div>
+    </section>
+
+    <!-- ================= 基础设置 ================= -->
+    <section class="view" id="view-settings">
+      <div class="card pad">
+        <h3 class="ct">项目信息</h3>
+        <div class="grid g3">
+          <div class="field"><label>工程名称</label><input type="text" id="pName" placeholder="北环路桥梁工程"></div>
+          <div class="field"><label>标段 / 合同段</label><input type="text" id="pSection" placeholder="第X标段"></div>
+          <div class="field"><label>施工单位</label><input type="text" id="pContractor" placeholder="甘肃路桥集团五环公司"></div>
+          <div class="field"><label>监理单位</label><input type="text" id="pSupervisor" placeholder="—"></div>
+          <div class="field"><label>填报人</label><input type="text" id="pAuthor" placeholder="郝建颖"></div>
+          <div class="field"><label>岗位</label><input type="text" id="pRole" placeholder="现场技术员"></div>
+          <div class="field"><label>当前施工阶段</label><input type="text" id="pPhase" placeholder="路基、桥涵施工 / 路面施工 / 交安机电"></div>
+          <div class="field"><label>全线里程</label><input type="text" id="pMileage" placeholder="K0+000 ~ K12+920"></div>
+          <div class="field"><label>计划通车日期</label><input type="date" id="pTarget"></div>
+        </div>
+        <div class="hint mt-s">阶段、里程、通车日期会显示在总览大屏标题区，用于对外汇报时体现项目总体形象</div>
+        <div class="row-end"><button class="btn btn-primary btn-sm" id="btnSaveProject">保存项目信息</button></div>
+      </div>
+
+      <div class="card pad mt">
+        <h3 class="ct">劳务队名录<span class="ct-r">录入时可选，解析时用于识别</span></h3>
+        <div class="taglist" id="teamTags"></div>
+        <div class="row mt-s">
+          <input type="text" id="newTeamName" placeholder="如：桥梁一队（钢筋班）" style="max-width:260px">
+          <button class="btn btn-sm" id="btnAddTeam">添加</button>
+        </div>
+      </div>
+
+      <div class="card pad mt">
+        <h3 class="ct">机械设备台账</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th style="width:30%">设备名称</th><th style="width:26%">型号</th><th style="width:20%">权属</th><th style="width:42px"></th></tr></thead>
+            <tbody id="tbMachineDict"></tbody>
+          </table>
+        </div>
+        <button class="btn btn-sm row-add" id="btnAddMachineDict">＋ 添加设备</button>
+      </div>
+
+      <div class="card pad mt">
+        <h3 class="ct">工序字典<span class="ct-r">每行一个工序，逗号分隔</span></h3>
+        <div id="dictEditor"></div>
+        <div class="row-end"><button class="btn btn-primary btn-sm" id="btnSaveDict">保存字典</button></div>
+      </div>
+
+      <div class="card pad mt">
+        <h3 class="ct">云同步（手机 ↔ 电脑）<span class="ct-r" id="cloudState">未配置</span></h3>
+        <div class="grid g2">
+          <div class="field"><label>Project URL</label><input type="text" id="cUrl" placeholder="https://xxxxxxxx.supabase.co"></div>
+          <div class="field"><label>发布密钥 Publishable key（已预置，可公开）</label><input type="text" id="cKey" placeholder="sb_publishable_..."></div>
+          <div class="field"><label>登录邮箱</label><input type="text" id="cEmail" placeholder="you@example.com"></div>
+          <div class="field"><label>登录密码</label><input type="password" id="cPass" placeholder="至少 6 位，仅用于登录"></div>
+        </div>
+        <div class="row mt-s">
+          <button class="btn btn-sm" id="btnCloudSave">保存配置</button>
+          <button class="btn btn-sm" id="btnCloudLogin">登录</button>
+          <button class="btn btn-sm" id="btnCloudSignup">注册</button>
+          <button class="btn btn-sm btn-primary" id="btnCloudSync">立即双向同步</button>
+          <label class="row" style="gap:6px;font-size:12px;color:var(--muted)"><input type="checkbox" id="cAuto" style="width:auto"> 自动同步</label>
+        </div>
+        <div class="hint mt-s">手机和电脑各登录一次同一个账号即共用一份数据。断网时先存本机，联网后自动补传；同一日期以较新的修改为准。</div>
+      </div>
+
+      <div class="card pad mt">
+        <h3 class="ct">数据管理</h3>
+        <div class="row">
+          <button class="btn btn-sm" id="btnExportJson">导出 JSON 备份</button>
+          <button class="btn btn-sm" id="btnImportMerge">合并导入（保留现有记录）</button>
+          <button class="btn btn-sm" id="btnImportJson">覆盖导入</button>
+          <button class="btn btn-sm btn-danger" id="btnClearSeed">删除示例数据</button>
+          <button class="btn btn-sm btn-danger" id="btnClearAll">清空全部数据</button>
+        </div>
+        <div class="hint mt-s">手机录完导出这个 JSON，发到电脑上点「合并导入」就能并进来；同一天已存在的记录会跳过，不会重复。</div>
+        <div class="hint mt-s" id="storeInfo"></div>
+        <input type="file" id="fileJson" accept=".json,application/json" hidden>
+        <input type="file" id="fileJsonMerge" accept=".json,application/json" hidden>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<div class="lightbox" id="lightbox">
+  <span class="lb-x" id="lbClose">×</span>
+  <div id="lbBody"></div>
+  <div class="lb-cap" id="lbCap"></div>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileMedia" accept="image/*,video/*" multiple hidden><script>
+/* ===================================================================
+   现场施工日志工作台 — 单文件应用
+   覆盖公路工程全生命周期：施工准备 → 路基 → 路面 → 桥涵 →
+   隧道 → 交安 → 机电 → 绿化 → 房建 → 试验检测 → 交工验收
+   数据：localStorage（记录）+ IndexedDB（照片视频）
+   无外部依赖，双击本文件即可离线使用
+   =================================================================== */
+
+/* ---------------- 默认工序字典（按公路工程单位工程划分） ---------------- */
+const DEFAULT_DICT = {
+  '施工准备': ['驻地建设', '施工便道', '便桥', '拌合站建设', '预制场建设', '钢筋加工场', '临时用电', '围挡围护', '控制网复测', '征地协调'],
+  '路基': ['清表', '土方开挖', '石方开挖', '土方填筑', '石方填筑', '冲击碾压', '强夯', '软基换填', '软基预压', '台背回填', '边坡防护', '排水沟', '边沟', '路床整修', '路基交验'],
+  '路面': ['垫层', '底基层', '基层', '透层', '封层', '下面层', '中面层', '上面层', '水泥混凝土面层', '路肩', '中央分隔带'],
+  '桥梁': ['钻孔灌注桩', '承台', '系梁', '墩柱', '盖梁', '支座垫石', '支座安装', '预制箱梁', '现浇箱梁', '箱梁架设', '湿接缝', '横隔板', '桥面铺装', '防撞护栏', '伸缩缝', '桥台', '搭板', '桥头锥坡', '桩头凿除', '钢筋绑扎', '模板安装', '混凝土浇筑', '预应力张拉', '压浆', '桥梁交验'],
+  '涵洞通道': ['基础开挖', '基础混凝土', '涵身砌筑', '盖板预制', '盖板安装', '沉降缝', '防水层', '洞口铺砌', '台背回填', '涵洞交验'],
+  '隧道': ['洞身开挖', '初期支护', '仰拱', '二衬', '防排水', '隧道路面', '洞门', '通风照明'],
+  '交通安全设施': ['标志基础', '标志安装', '标线施工', '波形梁护栏', '混凝土护栏', '隔离栅', '轮廓标', '防眩设施', '里程碑'],
+  '机电工程': ['通信管道', '监控设备', '收费设备', '隧道照明', '供配电', '消防设施'],
+  '绿化环保': ['边坡绿化', '中央分隔带绿化', '弃土场复垦', '声屏障', '临时水保'],
+  '房建': ['服务区房建', '收费站房建', '养护工区'],
+  '试验检测': ['原材料检测', '配合比设计', '标准试验', '压实度检测', '桩基检测', '现场抽检'],
+  '交工验收': ['内业资料整理', '竣工图编制', '交工检测', '缺陷整改', '通车准备'],
+  '其他': ['测量放样', '材料进场', '设备转场', '安全检查', '监理验收', '资料报审', '文明施工']
+};
+
+/* ---------------- 示例数据（可在「基础设置」一键删除） ---------------- */
+const S = (date, weather, lo, hi, teams, machines, items, safety, raw) => ({
+  id: 'r' + date.replace(/-/g, ''),
+  date, weather, tempLow: lo, tempHigh: hi,
+  teams: teams.map(t => ({ team: t[0], trade: t[1] || '', count: t[2] || 0, task: t[3] || '' })),
+  machines: machines.map(m => ({ name: m[0], model: m[1] || '', count: m[2] || 1, shift: m[3] ?? 1, owner: m[4] || '自有', note: m[5] || '' })),
+  items: items.map(i => ({ cat: i[0], part: i[1] || '', process: i[2] || '', qty: i[3] || 0, unit: i[4] || '', station: i[5] || '', note: i[6] || '' })),
+  safety: safety.map(s => ({ type: s[0], content: s[1], status: s[2] || '待处理' })),
+  photos: [], raw: raw || '', seed: true
+});
+
+const SEED_RECORDS = [
+  S('2026-12-08', '晴', -5, 6,
+    [['桥梁一队', '钢筋班', 12, '3#墩墩柱钢筋绑扎'], ['桥梁二队', '模板班', 8, '4#墩承台模板安装'],
+     ['桩基队', '钻孔班', 10, '5#墩桩基钻进'], ['路基一队', '土方班', 9, 'K12+300~K12+420 填筑'],
+     ['涵洞班', '砌筑班', 6, 'K12+460 盖板涵基础开挖']],
+    [['旋挖钻机', 'SR285', 1, 1], ['汽车吊', '25t', 1, 0.5], ['装载机', 'ZL50', 1, 1],
+     ['挖掘机', 'PC220', 1, 1], ['混凝土罐车', '12m³', 3, 0.8], ['自卸车', '20t', 4, 1]],
+    [['桥梁', '3#墩墩柱', '钢筋绑扎', 1, '根', 'K12+508'],
+     ['桥梁', '4#墩承台', '模板安装', 1, '座', 'K12+526'],
+     ['桥梁', '5#墩', '钻孔灌注桩', 32, '延米', 'K12+544'],
+     ['路基', 'K12+300~K12+420', '土方填筑', 1200, 'm³', 'K12+300~K12+420'],
+     ['涵洞通道', 'K12+460 盖板涵', '基础开挖', 42, 'm³', 'K12+460']],
+    [['安全隐患', '3#墩作业面临边防护缺失，当场补齐', '已整改']],
+    '3#墩墩柱钢筋绑扎，4#墩承台模板，5#墩桩基正常钻进，K12+460 涵洞开挖'),
+
+  S('2026-12-09', '多云', -3, 8,
+    [['桥梁一队', '钢筋班', 12, '3#墩墩柱钢筋绑扎完成'], ['桥梁二队', '模板班', 8, '4#墩承台混凝土浇筑'],
+     ['桩基队', '钻孔班', 10, '5#墩桩基终孔'], ['路基一队', '土方班', 8, 'K12+420~K12+520 填筑'],
+     ['涵洞班', '砌筑班', 6, 'K12+460 涵洞基础混凝土']],
+    [['旋挖钻机', 'SR285', 1, 1], ['汽车吊', '25t', 1, 0.5], ['混凝土罐车', '12m³', 4, 0.8],
+     ['装载机', 'ZL50', 1, 1], ['挖掘机', 'PC220', 1, 1], ['洒水车', '8m³', 1, 1]],
+    [['桥梁', '3#墩墩柱', '钢筋绑扎', 1, '根', 'K12+508'],
+     ['桥梁', '4#墩承台', '混凝土浇筑', 86, 'm³', 'K12+526'],
+     ['桥梁', '5#墩', '钻孔灌注桩', 18, '延米', 'K12+544'],
+     ['路基', 'K12+420~K12+520', '土方填筑', 1450, 'm³', 'K12+420~K12+520'],
+     ['涵洞通道', 'K12+460 盖板涵', '基础混凝土', 28, 'm³', 'K12+460'],
+     ['试验检测', 'K12+300~K12+520', '压实度检测', 6, '点', 'K12+300~K12+520']],
+    [['质量', '4#墩承台浇筑后覆盖养护不到位，要求加铺土工布', '已整改']],
+    '4#承台86方砼浇筑完成，路基压实度抽检6点合格'),
+
+  S('2026-12-10', '阴', -2, 7,
+    [['桥梁一队', '钢筋班', 11, '3#墩墩柱模板配合'], ['桥梁二队', '模板班', 10, '3#墩墩柱模板安装'],
+     ['桩基队', '钻孔班', 10, '6#墩桩基开钻'], ['路基一队', '土方班', 8, 'K12+520~K12+600 填筑'],
+     ['涵洞班', '砌筑班', 5, 'K12+460 涵洞涵身砌筑']],
+    [['旋挖钻机', 'SR285', 1, 1], ['汽车吊', '25t', 1, 1], ['发电机', '200kW', 1, 0.5],
+     ['装载机', 'ZL50', 1, 1], ['挖掘机', 'PC220', 2, 1], ['自卸车', '20t', 6, 1]],
+    [['桥梁', '3#墩墩柱', '模板安装', 1, '根', 'K12+508'],
+     ['桥梁', '3#墩墩柱', '钢筋绑扎', 1, '根', 'K12+508'],
+     ['桥梁', '6#墩', '钻孔灌注桩', 26, '延米', 'K12+562'],
+     ['路基', 'K12+520~K12+600', '土方填筑', 1620, 'm³', 'K12+520~K12+600'],
+     ['涵洞通道', 'K12+460 盖板涵', '涵身砌筑', 18, 'm³', 'K12+460']],
+    [],
+    '3#墩模板安装，6#墩开钻，涵洞涵身砌筑'),
+
+  S('2026-12-11', '晴', -4, 6,
+    [['桥梁一队', '钢筋班', 12, '4#墩墩柱钢筋'], ['桥梁二队', '模板班', 9, '3#墩墩柱砼浇筑'],
+     ['桩基队', '钻孔班', 10, '6#墩桩基钻进'], ['路基一队', '土方班', 7, 'K12+600~K12+680 填筑'],
+     ['综合班', '杂工', 4, '便道维护、场地清理']],
+    [['混凝土泵车', '47m', 1, 1], ['混凝土罐车', '12m³', 5, 1], ['汽车吊', '25t', 1, 0.5],
+     ['挖掘机', 'PC220', 2, 1], ['装载机', 'ZL50', 1, 1], ['压路机', '22t', 1, 1]],
+    [['桥梁', '3#墩墩柱', '混凝土浇筑', 42, 'm³', 'K12+508'],
+     ['桥梁', '4#墩墩柱', '钢筋绑扎', 1, '根', 'K12+526'],
+     ['桥梁', '6#墩', '钻孔灌注桩', 30, '延米', 'K12+562'],
+     ['路基', 'K12+600~K12+680', '土方填筑', 1380, 'm³', 'K12+600~K12+680'],
+     ['路基', 'K12+600~K12+680', '冲击碾压', 980, 'm²', 'K12+600~K12+680']],
+    [['监理指令', '要求补充墩柱砼浇筑测温记录', '待处理']],
+    '3#墩墩柱浇筑42方，首件总结资料整理'),
+
+  S('2026-12-12', '小雪', -6, 2,
+    [['桥梁一队', '钢筋班', 8, '4#墩墩柱钢筋（雨雪间断作业）'], ['桥梁二队', '模板班', 5, '4#墩墩柱模板'],
+     ['桩基队', '钻孔班', 6, '6#墩桩基钢筋笼制作'], ['综合班', '杂工', 3, '积雪清理、防滑处置']],
+    [['汽车吊', '25t', 1, 0.5], ['发电机', '200kW', 1, 1], ['装载机', 'ZL50', 1, 0.5],
+     ['钢筋切断机', 'GQ40', 2, 1]],
+    [['桥梁', '6#墩', '钢筋笼制作', 2, '套', 'K12+562'],
+     ['试验检测', '钢筋加工场', '原材料检测', 1, '批', '—'],
+     ['其他', '全场', '安全检查', 1, '次', '—']],
+    [['安全隐患', '雨雪天气高处作业湿滑，暂停墩身模板吊装', '已整改'],
+     ['质量', '砼浇筑区域覆盖保温，防止受冻', '已整改']],
+    '小雪，墩身作业基本停工，转钢筋笼加工'),
+
+  S('2026-12-13', '多云', -5, 4,
+    [['桥梁一队', '钢筋班', 11, '4#墩墩柱钢筋完成'], ['桥梁二队', '模板班', 9, '4#墩墩柱模板安装'],
+     ['桩基队', '钻孔班', 9, '7#墩桩基开钻'], ['路基一队', '土方班', 8, 'K12+680~K12+760 填筑'],
+     ['涵洞班', '砌筑班', 6, 'K12+460 涵洞盖板预制']],
+    [['旋挖钻机', 'SR285', 1, 1], ['汽车吊', '25t', 1, 0.8], ['挖掘机', 'PC220', 1, 1],
+     ['自卸车', '20t', 5, 1], ['压路机', '22t', 1, 0.8], ['洒水车', '8m³', 1, 0.5]],
+    [['桥梁', '4#墩墩柱', '钢筋绑扎', 1, '根', 'K12+526'],
+     ['桥梁', '4#墩墩柱', '模板安装', 1, '根', 'K12+526'],
+     ['桥梁', '7#墩', '钻孔灌注桩', 22, '延米', 'K12+580'],
+     ['路基', 'K12+680~K12+760', '土方填筑', 1560, 'm³', 'K12+680~K12+760'],
+     ['涵洞通道', 'K12+460 盖板涵', '盖板预制', 8, '块', 'K12+460']],
+    [],
+    '恢复施工，路基填筑正常，涵洞盖板预制'),
+
+  S('2026-12-14', '晴', -3, 7,
+    [['桥梁一队', '钢筋班', 13, '5#墩承台钢筋'], ['桥梁二队', '模板班', 10, '4#墩墩柱砼浇筑'],
+     ['桩基队', '钻孔班', 10, '7#墩桩基钻进'], ['路基一队', '土方班', 8, 'K12+760~K12+840 填筑'],
+     ['综合班', '杂工', 4, '梁场场地平整']],
+    [['混凝土泵车', '47m', 1, 1], ['混凝土罐车', '12m³', 5, 1], ['旋挖钻机', 'SR285', 1, 1],
+     ['挖掘机', 'PC220', 2, 1], ['推土机', 'SD16', 1, 1], ['压路机', '22t', 1, 1]],
+    [['桥梁', '4#墩墩柱', '混凝土浇筑', 45, 'm³', 'K12+526'],
+     ['桥梁', '5#墩承台', '钢筋绑扎', 1, '座', 'K12+544'],
+     ['桥梁', '7#墩', '钻孔灌注桩', 34, '延米', 'K12+580'],
+     ['路基', 'K12+760~K12+840', '土方填筑', 1720, 'm³', 'K12+760~K12+840'],
+     ['路基', 'K12+760~K12+840', '冲击碾压', 1120, 'm²', 'K12+760~K12+840'],
+     ['施工准备', '梁场', '预制场建设', 1200, 'm²', 'K12+900']],
+    [['质量', '5#墩承台钢筋保护层抽查偏小2处，已调整垫块', '已整改']],
+    '4#墩柱45方浇筑，5#承台钢筋绑扎，梁场场地平整'),
+
+  S('2026-12-15', '晴', -4, 6,
+    [['桥梁一队', '钢筋班', 12, '5#墩承台钢筋绑扎'], ['桥梁二队', '模板班', 9, '5#墩承台模板安装'],
+     ['桩基队', '钻孔班', 8, '7#墩桩基终孔、清孔'], ['路基一队', '土方班', 9, 'K12+840~K12+920 填筑'],
+     ['涵洞班', '砌筑班', 7, 'K12+460 涵洞盖板安装'], ['综合班', '杂工', 4, '便道洒水降尘']],
+    [['旋挖钻机', 'SR285', 1, 1], ['汽车吊', '25t', 1, 1], ['挖掘机', 'PC220', 2, 1],
+     ['自卸车', '20t', 5, 1], ['洒水车', '8m³', 1, 1], ['压路机', '22t', 1, 1]],
+    [['桥梁', '5#墩承台', '钢筋绑扎', 1, '座', 'K12+544'],
+     ['桥梁', '5#墩承台', '模板安装', 1, '座', 'K12+544'],
+     ['桥梁', '7#墩', '钻孔灌注桩', 28, '延米', 'K12+580'],
+     ['路基', 'K12+840~K12+920', '土方填筑', 1680, 'm³', 'K12+840~K12+920'],
+     ['涵洞通道', 'K12+460 盖板涵', '盖板安装', 8, '块', 'K12+460'],
+     ['其他', '拌合站', '材料进场', 320, 't', '—']],
+    [['安全隐患', '7#墩孔口未设盖板，要求当日加设', '待处理']],
+    '5#承台模板完成，明天可浇筑；涵洞盖板安装完成')
+];
+
+const SEED_STATE = {
+  version: 2,
+  project: {
+    name: 'XX公路改建工程',
+    section: '第X标段',
+    contractor: '甘肃路桥集团五环公司',
+    supervisor: '',
+    author: '郝建颖',
+    role: '现场技术员',
+    phase: '路基、桥涵施工',
+    mileage: 'K0+000 ~ K12+920',
+    targetDate: '2028-10-01'
+  },
+  dict: JSON.parse(JSON.stringify(DEFAULT_DICT)),
+  teams: ['桥梁一队', '桥梁二队', '桩基队', '路基一队', '涵洞班', '路面一队', '综合班'],
+  machineDict: [
+    { name: '旋挖钻机', model: 'SR285', owner: '自有' },
+    { name: '汽车吊', model: '25t', owner: '租赁' },
+    { name: '混凝土泵车', model: '47m', owner: '租赁' },
+    { name: '混凝土罐车', model: '12m³', owner: '租赁' },
+    { name: '挖掘机', model: 'PC220', owner: '自有' },
+    { name: '装载机', model: 'ZL50', owner: '自有' },
+    { name: '推土机', model: 'SD16', owner: '自有' },
+    { name: '压路机', model: '22t', owner: '自有' },
+    { name: '平地机', model: 'PY180', owner: '自有' },
+    { name: '摊铺机', model: 'ABG423', owner: '自有' },
+    { name: '自卸车', model: '20t', owner: '租赁' },
+    { name: '洒水车', model: '8m³', owner: '自有' },
+    { name: '发电机', model: '200kW', owner: '自有' },
+    { name: '钢筋切断机', model: 'GQ40', owner: '自有' }
+  ],
+  records: JSON.parse(JSON.stringify(SEED_RECORDS))
+};
+</script><script>
+/* =========================== 工具 =========================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clone = o => JSON.parse(JSON.stringify(o));
+const pad2 = n => String(n).padStart(2, '0');
+const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = n => { const v = Number(n) || 0; return Number.isInteger(v) ? v.toLocaleString('zh-CN') : v.toFixed(1); };
+const WD = ['日', '一', '二', '三', '四', '五', '六'];
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+const weekOf = s => { const d = new Date(s + 'T00:00:00'); return isNaN(d) ? '' : '周' + WD[d.getDay()]; };
+const fmtCN = s => s ? s.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1年$2月$3日') : '';
+
+let toastT = null;
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2200);
+}
+
+/* =========================== 影像存储 IndexedDB =========================== */
+const DB_NAME = 'siteLogMedia';
+let DB = null;
+const mediaCache = new Map();   // id -> {id,blob,name,type,size,date}
+const urlCache = new Map();
+
+function idb() {
+  return new Promise((res, rej) => {
+    if (DB) return res(DB);
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains('media')) db.createObjectStore('media', { keyPath: 'id' });
+    };
+    req.onsuccess = () => { DB = req.result; res(DB); };
+    req.onerror = () => rej(req.error);
+  });
+}
+async function mediaPut(rec) {
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const t = db.transaction('media', 'readwrite');
+    t.objectStore('media').put(rec);
+    t.oncomplete = res; t.onerror = () => rej(t.error);
+  });
+}
+async function mediaAll() {
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const t = db.transaction('media', 'readonly');
+    const r = t.objectStore('media').getAll();
+    r.onsuccess = () => res(r.result || []);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function mediaDel(id) {
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const t = db.transaction('media', 'readwrite');
+    t.objectStore('media').delete(id);
+    t.oncomplete = res; t.onerror = () => rej(t.error);
+  });
+}
+async function loadMedia() {
+  try {
+    const all = await mediaAll();
+    mediaCache.clear();
+    all.forEach(m => mediaCache.set(m.id, m));
+  } catch (e) { console.warn('影像库读取失败', e); }
+}
+function mediaURL(id) {
+  if (urlCache.has(id)) return urlCache.get(id);
+  const m = mediaCache.get(id);
+  if (!m || !m.blob) return '';
+  const u = URL.createObjectURL(m.blob);
+  urlCache.set(id, u);
+  return u;
+}
+function mediaHTML(id, caption) {
+  const m = mediaCache.get(id);
+  const u = mediaURL(id);
+  if (!m || !u) return '';
+  const isV = (m.type || '').startsWith('video');
+  const inner = isV
+    ? `<video src="${u}" muted preload="metadata"></video><span class="badge">视频</span>`
+    : `<img src="${u}" alt="" loading="lazy">`;
+  return `<div class="media-item" data-mid="${id}" data-cap="${esc(caption || '')}">${inner}${caption ? `<div class="cap">${esc(caption)}</div>` : ''}</div>`;
+}
+
+/* =========================== 状态 =========================== */
+const LS_KEY = 'siteLog.state.v1';
+let state = null;
+let draft = null;
+let editingId = null;
+let wallRange = 'month';
+
+function defaultState() {
+  const s = clone(SEED_STATE);
+  s.records = [];
+  return s;
+}
+function normalize(s) {
+  if (!s || typeof s !== 'object') return defaultState();
+  s.project = Object.assign({ name: '', section: '', contractor: '', supervisor: '', author: '', role: '', phase: '', mileage: '', targetDate: '' }, s.project || {});
+  s.dict = s.dict && typeof s.dict === 'object' ? s.dict : clone(DEFAULT_DICT);
+  if (!Array.isArray(s.teams)) s.teams = [];
+  if (!Array.isArray(s.machineDict)) s.machineDict = [];
+  if (!Array.isArray(s.records)) s.records = [];
+  s.records.forEach(r => {
+    r.id = r.id || uid();
+    r.date = r.date || todayStr();
+    r.teams = Array.isArray(r.teams) ? r.teams : [];
+    r.machines = Array.isArray(r.machines) ? r.machines : [];
+    r.items = Array.isArray(r.items) ? r.items : [];
+    r.safety = Array.isArray(r.safety) ? r.safety : [];
+    r.photos = Array.isArray(r.photos) ? r.photos : [];
+    r.raw = r.raw || '';
+    r.teams.forEach(t => { t.count = +t.count || 0; });
+    r.machines.forEach(m => { m.count = +m.count || 0; m.shift = +m.shift || 0; });
+    r.items.forEach(i => { i.qty = +i.qty || 0; });
+  });
+  return s;
+}
+function loadState() {
+  let raw = null;
+  try { raw = localStorage.getItem(LS_KEY); } catch (e) { }
+  if (!raw) { state = clone(SEED_STATE); }
+  else {
+    try { state = normalize(JSON.parse(raw)); }
+    catch (e) { state = defaultState(); }
+  }
+  if (!state.records.length && !raw) { state.records = []; }
+}
+function persist(silent) {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+    $('#saveState').textContent = '已保存';
+    $('#saveState').classList.remove('dirty');
+    if (!silent && typeof cloudAutoPush === 'function') { try { cloudAutoPush(); } catch (e) { } }
+  } catch (e) {
+    toast('保存失败：浏览器存储空间可能已满');
+    console.error(e);
+  }
+  updateStoreInfo();
+}
+function markDirty() {
+  const el = $('#saveState'); el.textContent = '未保存'; el.classList.add('dirty');
+}
+
+/* =========================== 统计 =========================== */
+const sumPeople = r => r.teams.reduce((a, t) => a + (+t.count || 0), 0);
+const sumShift = r => r.machines.reduce((a, m) => a + (+m.shift || 0), 0);
+const sumMach = r => r.machines.reduce((a, m) => a + (+m.count || 0), 0);
+const isClosed = st => /已整改|已闭合|已完成|通过/.test(st || '');
+
+function inRange(date, range) {
+  const t = todayStr();
+  if (range === 'all') return true;
+  if (range === 'month') return date.slice(0, 7) === t.slice(0, 7);
+  if (range === 'year') return date.slice(0, 4) === t.slice(0, 4);
+  if (range === 'last') {
+    const d = new Date(t + 'T00:00:00');
+    d.setDate(1); d.setMonth(d.getMonth() - 1);
+    return date.slice(0, 7) === `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+  }
+  return true;
+}
+function sortedRecords() { return state.records.slice().sort((a, b) => a.date.localeCompare(b.date)); }
+
+/* =========================== 图表 =========================== */
+function chartLine(el, pts, color = '#2f7fd1') {
+  if (!pts.length || pts.every(p => !p.value)) { el.innerHTML = '<div class="empty">暂无数据</div>'; return; }
+  const W = 740, H = 200, PL = 36, PR = 12, PT = 14, PB = 24;
+  const max = Math.max(1, ...pts.map(p => p.value));
+  const step = Math.max(1, Math.ceil(max / 4));
+  const top = step * 4;
+  const iw = W - PL - PR, ih = H - PT - PB;
+  const X = i => PL + (pts.length === 1 ? iw / 2 : iw * i / (pts.length - 1));
+  const Y = v => PT + ih - (v / top) * ih;
+  let g = '';
+  for (let k = 0; k <= 4; k++) {
+    const y = PT + ih - k * ih / 4;
+    g += `<line class="grid-l" x1="${PL}" y1="${y}" x2="${W - PR}" y2="${y}"/>`;
+    g += `<text class="ax" x="${PL - 6}" y="${y + 3.5}" text-anchor="end">${Math.round(step * k)}</text>`;
+  }
+  const line = pts.map((p, i) => `${X(i).toFixed(1)},${Y(p.value).toFixed(1)}`).join(' ');
+  const area = `${PL},${PT + ih} ${line} ${X(pts.length - 1).toFixed(1)},${PT + ih}`;
+  const dots = pts.map((p, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.value).toFixed(1)}" r="2.6" fill="${color}"><title>${esc(p.label)}：${p.value}</title></circle>`).join('');
+  const every = Math.ceil(pts.length / 8);
+  const xl = pts.map((p, i) => i % every === 0 ? `<text class="ax" x="${X(i).toFixed(1)}" y="${H - 7}" text-anchor="middle">${esc(p.label)}</text>` : '').join('');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">
+    <defs><linearGradient id="lgA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${color}" stop-opacity=".26"/><stop offset="1" stop-color="${color}" stop-opacity="0"/>
+    </linearGradient></defs>
+    ${g}<polygon points="${area}" fill="url(#lgA)"/>
+    <polyline points="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}${xl}</svg>`;
+}
+
+function chartBars(el, pts, color = '#2f7fd1') {
+  if (!pts.length || pts.every(p => !p.value)) { el.innerHTML = '<div class="empty">暂无数据</div>'; return; }
+  const W = 740, H = 200, PL = 36, PR = 12, PT = 14, PB = 24;
+  const max = Math.max(1, ...pts.map(p => p.value));
+  const step = Math.max(1, Math.ceil(max / 4));
+  const top = step * 4;
+  const iw = W - PL - PR, ih = H - PT - PB;
+  const bw = Math.min(26, Math.max(4, iw / pts.length * 0.56));
+  const X = i => PL + iw * (i + 0.5) / pts.length;
+  const Y = v => PT + ih - (v / top) * ih;
+  let g = '';
+  for (let k = 0; k <= 4; k++) {
+    const y = PT + ih - k * ih / 4;
+    g += `<line class="grid-l" x1="${PL}" y1="${y}" x2="${W - PR}" y2="${y}"/>`;
+    g += `<text class="ax" x="${PL - 6}" y="${y + 3.5}" text-anchor="end">${Math.round(step * k)}</text>`;
+  }
+  const bars = pts.map((p, i) => {
+    const h = Math.max(0.6, (p.value / top) * ih);
+    return `<rect x="${(X(i) - bw / 2).toFixed(1)}" y="${(PT + ih - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="${color}" opacity=".9"><title>${esc(p.label)}：${p.value}</title></rect>`;
+  }).join('');
+  const every = Math.ceil(pts.length / 8);
+  const xl = pts.map((p, i) => i % every === 0 ? `<text class="ax" x="${X(i).toFixed(1)}" y="${H - 7}" text-anchor="middle">${esc(p.label)}</text>` : '').join('');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}${bars}${xl}</svg>`;
+}
+
+function chartDonut(el, items, centerLabel = '合计') {
+  const total = items.reduce((a, b) => a + b.value, 0);
+  if (!total) { el.innerHTML = '<div class="empty">暂无数据</div>'; return; }
+  const cols = ['#2f7fd1', '#5aa9f0', '#1a9b70', '#e07a2f', '#9b6ad1', '#d0473f', '#d19b00', '#3f8f8a'];
+  const R = 54, C = 2 * Math.PI * R;
+  let off = 0, segs = '';
+  items.forEach((it, i) => {
+    const c = it.color || cols[i % cols.length];
+    const len = C * it.value / total;
+    segs += `<circle cx="66" cy="66" r="${R}" fill="none" stroke="${c}" stroke-width="15"
+      stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"
+      transform="rotate(-90 66 66)"><title>${esc(it.label)}：${it.value}</title></circle>`;
+    off += len;
+  });
+  const legend = items.map((it, i) => `<span style="display:flex;align-items:center;gap:5px"><i style="background:${it.color || cols[i % cols.length]}"></i>${esc(it.label)} <b style="margin-left:auto">${nf(it.value)}</b></span>`).join('');
+  el.innerHTML = `<div class="donut-wrap">
+    <svg viewBox="0 0 132 132">
+      ${segs}
+      <text x="66" y="62" text-anchor="middle" class="ax">${esc(centerLabel)}</text>
+      <text x="66" y="80" text-anchor="middle" fill="currentColor" style="font-size:17px;font-weight:600">${nf(total)}</text>
+    </svg>
+    <div class="legend" style="flex-direction:column;gap:7px;flex:1;min-width:120px">${legend}</div>
+  </div>`;
+}
+
+function hbars(el, items) {
+  if (!items.length) { el.innerHTML = '<div class="empty">暂无数据</div>'; return; }
+  const max = Math.max(1, ...items.map(i => i.value));
+  el.innerHTML = '<div class="hbars">' + items.map(i => `<div class="hb">
+    <div class="hb-top"><span>${esc(i.label)}${i.sub ? ` <span style="opacity:.6;font-size:11px">${esc(i.sub)}</span>` : ''}</span><b>${esc(i.text ?? nf(i.value))}</b></div>
+    <div class="hb-bar"><div class="hb-fill" style="width:${Math.max(2, i.value / max * 100).toFixed(1)}%${i.color ? ';background:' + i.color : ''}"></div></div>
+  </div>`).join('') + '</div>';
+}
+
+/* =========================== 总览大屏 =========================== */
+function renderWall() {
+  const all = sortedRecords();
+  const recs = all.filter(r => inRange(r.date, wallRange));
+  const p = state.project;
+
+  $('#wallProject').textContent = p.name || '未命名项目';
+  const lastDate = recs.length ? recs[recs.length - 1].date : '—';
+  $('#wallMeta').innerHTML = [
+    p.mileage ? `<span>里程 <b>${esc(p.mileage)}</b></span>` : '',
+    p.phase ? `<span>当前阶段 <b>${esc(p.phase)}</b></span>` : '',
+    p.section ? `<span>标段 <b>${esc(p.section)}</b></span>` : '',
+    p.contractor ? `<span>施工 <b>${esc(p.contractor)}</b></span>` : '',
+    p.targetDate ? `<span>计划通车 <b>${esc(p.targetDate)}</b>（剩 ${Math.max(0, Math.round((new Date(p.targetDate) - new Date()) / 86400000))} 天）</span>` : '',
+    `<span>填报 <b>${esc(p.author || '—')}</b>${p.role ? ' ' + esc(p.role) : ''}</span>`,
+    `<span>记录 <b>${recs.length}</b> 天 / 最新 <b>${lastDate}</b></span>`
+  ].filter(Boolean).join('');
+
+  const people = recs.reduce((a, r) => a + sumPeople(r), 0);
+  const shifts = recs.reduce((a, r) => a + sumShift(r), 0);
+  const itemN = recs.reduce((a, r) => a + r.items.length, 0);
+  const openSafe = all.reduce((a, r) => a + r.safety.filter(s => !isClosed(s.status)).length, 0);
+  const photoN = all.reduce((a, r) => a + r.photos.length, 0);
+  const avg = recs.length ? Math.round(people / recs.length) : 0;
+
+  const kpis = [
+    { lab: '记录天数', val: recs.length, sub: '已归档施工日', unit: '天' },
+    { lab: '人员投入', val: nf(people), sub: `人·天　日均 ${avg} 人` },
+    { lab: '机械台班', val: nf(shifts), sub: '台班累计' },
+    { lab: '工程量条目', val: nf(itemN), sub: '项（分部分项）' },
+    { lab: '未闭合问题', val: nf(openSafe), sub: '安全 / 质量', style: openSafe ? 'color:#ffb4ad' : '' },
+    { lab: '影像记录', val: nf(photoN), sub: '照片 + 视频' }
+  ];
+  $('#wallKpis').innerHTML = kpis.map(k => `<div class="card kpi">
+    <div class="k-lab">${esc(k.lab)}</div>
+    <div class="k-val" style="${k.style || ''}">${esc(String(k.val))}<small>${esc(k.unit || '')}</small></div>
+    <div class="k-sub">${esc(k.sub)}</div>
+  </div>`).join('');
+
+  chartLine($('#chartPeople'), recs.map(r => ({ label: r.date.slice(5), value: sumPeople(r) })));
+  chartBars($('#chartMachine'), recs.map(r => ({ label: r.date.slice(5), value: Math.round(sumShift(r) * 10) / 10 })));
+
+  /* 分部分项：按类别统计条目数 + 各单位合计 */
+  const cats = {};
+  recs.forEach(r => r.items.forEach(it => {
+    const c = it.cat || '其他';
+    cats[c] = cats[c] || { n: 0, units: {} };
+    cats[c].n++;
+    if (it.unit) cats[c].units[it.unit] = (cats[c].units[it.unit] || 0) + (+it.qty || 0);
+  }));
+  const catItems = Object.entries(cats).sort((a, b) => b[1].n - a[1].n).map(([c, v]) => ({
+    label: c,
+    value: v.n,
+    text: v.n + ' 项',
+    sub: Object.entries(v.units).map(([u, q]) => `${nf(q)}${u}`).join(' / ')
+  }));
+  hbars($('#chartParts'), catItems);
+
+  /* 劳务队占比 */
+  const tm = {};
+  recs.forEach(r => r.teams.forEach(t => { const k = t.team || '未标注'; tm[k] = (tm[k] || 0) + (+t.count || 0); }));
+  chartDonut($('#chartTeams'), Object.entries(tm).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v })), '人·天');
+
+  /* 安全质量 */
+  const st = {};
+  recs.forEach(r => r.safety.forEach(s => { const k = s.status || '待处理'; st[k] = (st[k] || 0) + 1; }));
+  const colors = { '已整改': '#1a9b70', '已闭合': '#1a9b70', '整改中': '#e07a2f', '待处理': '#d19b00', '未闭合': '#d0473f' };
+  hbars($('#chartSafety'), Object.entries(st).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v, text: v + ' 条', color: colors[k] })));
+
+  /* 影像 */
+  const ph = [];
+  all.slice().reverse().forEach(r => r.photos.forEach(f => ph.push({ ...f, date: r.date })));
+  const box = $('#wallMedia');
+  if (!ph.length) {
+    box.innerHTML = `<div class="media-empty" style="grid-column:1/-1">还没有影像记录。在「每日录入」里上传照片或视频，会自动汇集到这里。</div>`;
+  } else {
+    box.innerHTML = ph.slice(0, 8).map(f => mediaHTML(f.id, f.date + ' ' + (f.name || ''))).join('');
+  }
+}
+
+/* =========================== 日志台账 =========================== */
+function currentFilter() {
+  return {
+    from: $('#fFrom').value, to: $('#fTo').value,
+    cat: $('#fCat').value, team: $('#fTeam').value,
+    key: ($('#fKey').value || '').trim().toLowerCase()
+  };
+}
+function filterRecords(f) {
+  return state.records.filter(r => {
+    if (f.from && r.date < f.from) return false;
+    if (f.to && r.date > f.to) return false;
+    if (f.cat && !r.items.some(i => i.cat === f.cat)) return false;
+    if (f.team && !r.teams.some(t => t.team === f.team)) return false;
+    if (f.key) {
+      const hay = [
+        r.raw, r.weather,
+        ...r.teams.map(t => `${t.team} ${t.trade} ${t.task}`),
+        ...r.machines.map(m => `${m.name} ${m.model} ${m.note}`),
+        ...r.items.map(i => `${i.cat} ${i.part} ${i.process} ${i.station} ${i.note}`),
+        ...r.safety.map(s => `${s.type} ${s.content}`)
+      ].join(' ').toLowerCase();
+      if (!hay.includes(f.key)) return false;
+    }
+    return true;
+  }).sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function logCardHTML(r) {
+  const people = sumPeople(r), shift = Math.round(sumShift(r) * 10) / 10;
+  const summary = r.raw
+    ? r.raw.split('\n')[0].slice(0, 90)
+    : (r.items.length ? r.items.slice(0, 2).map(i => `${i.part || ''}${i.process || ''}${i.qty ? ' ' + i.qty + i.unit : ''}`).join('；') : '（无文字摘要）');
+  const openS = r.safety.filter(s => !isClosed(s.status)).length;
+
+  const teamTbl = r.teams.length ? `<div class="tbl-wrap"><table><thead><tr><th>劳务队</th><th>工种/班组</th><th>人数</th><th>当日作业内容</th></tr></thead><tbody>
+    ${r.teams.map(t => `<tr><td>${esc(t.team)}</td><td>${esc(t.trade)}</td><td>${esc(t.count)}</td><td>${esc(t.task)}</td></tr>`).join('')}
+  </tbody></table></div>` : '<div class="hint">未记录人员</div>';
+
+  const machTbl = r.machines.length ? `<div class="tbl-wrap"><table><thead><tr><th>设备</th><th>型号</th><th>数量</th><th>台班</th><th>权属</th><th>备注</th></tr></thead><tbody>
+    ${r.machines.map(m => `<tr><td>${esc(m.name)}</td><td>${esc(m.model)}</td><td>${esc(m.count)}</td><td>${esc(m.shift)}</td><td>${esc(m.owner)}</td><td>${esc(m.note)}</td></tr>`).join('')}
+  </tbody></table></div>` : '<div class="hint">未记录机械</div>';
+
+  const itemTbl = r.items.length ? `<div class="tbl-wrap"><table><thead><tr><th>类别</th><th>部位</th><th>工序</th><th>数量</th><th>桩号</th><th>备注</th></tr></thead><tbody>
+    ${r.items.map(i => `<tr><td>${esc(i.cat)}</td><td>${esc(i.part)}</td><td>${esc(i.process)}</td><td><b>${esc(nf(i.qty))}</b> ${esc(i.unit)}</td><td>${esc(i.station)}</td><td>${esc(i.note)}</td></tr>`).join('')}
+  </tbody></table></div>` : '<div class="hint">未记录工程量</div>';
+
+  const safeTbl = r.safety.length ? `<div class="tbl-wrap"><table><thead><tr><th>类型</th><th>内容</th><th>状态</th></tr></thead><tbody>
+    ${r.safety.map(s => `<tr><td>${esc(s.type)}</td><td>${esc(s.content)}</td><td><span class="tag ${isClosed(s.status) ? 'g' : 'y'}">${esc(s.status || '待处理')}</span></td></tr>`).join('')}
+  </tbody></table></div>` : '<div class="hint">无安全质量问题</div>';
+
+  const phHTML = r.photos.length
+    ? `<div class="media-grid mt-s">${r.photos.map(f => mediaHTML(f.id, f.name || '')).join('')}</div>`
+    : '<div class="hint">未上传影像</div>';
+
+  return `<div class="log" data-id="${r.id}">
+    <div class="log-head">
+      <div class="log-date"><b>${esc(r.date)}</b><span>${weekOf(r.date)}　${esc(r.weather || '')}${r.tempLow !== '' && r.tempLow != null ? ` ${esc(r.tempLow)}~${esc(r.tempHigh)}℃` : ''}</span></div>
+      <div class="log-main">
+        <div class="log-sum">${esc(summary)}</div>
+        <div class="log-meta">
+          <span>人员 <em>${people}</em> 人</span>
+          <span>机械 <em>${r.machines.length}</em> 种 / <em>${shift}</em> 台班</span>
+          <span>工程量 <em>${r.items.length}</em> 项</span>
+          <span>问题 <em>${r.safety.length}</em> 条${openS ? `（未闭合 <em style="color:#d0473f">${openS}</em>）` : ''}</span>
+          <span>影像 <em>${r.photos.length}</em></span>
+          ${r.seed ? '<span class="tag n">示例</span>' : ''}
+        </div>
+      </div>
+      <div class="log-acts">
+        <button class="btn btn-sm" data-act="edit">编辑</button>
+        <button class="btn btn-sm btn-danger" data-act="del">删除</button>
+        <span class="chev">▶</span>
+      </div>
+    </div>
+    <div class="log-body">
+      <div class="blk"><h4>① 人员与劳务队 <s>${people} 人</s></h4>${teamTbl}</div>
+      <div class="blk"><h4>② 机械台班 <s>${shift} 台班</s></h4>${machTbl}</div>
+      <div class="blk"><h4>③ 分部分项工程量 <s>${r.items.length} 项</s></h4>${itemTbl}</div>
+      <div class="blk"><h4>④ 安全质量与问题</h4>${safeTbl}</div>
+      <div class="blk"><h4>⑤ 影像记录 <s>${r.photos.length}</s></h4>${phHTML}</div>
+      ${r.raw ? `<div class="blk"><h4>⑥ 原始记录</h4><div class="hint" style="white-space:pre-wrap;color:#3f4b58">${esc(r.raw)}</div></div>` : ''}
+    </div>
+  </div>`;
+}
+
+function renderLogs() {
+  const f = currentFilter();
+  const list = filterRecords(f);
+  const people = list.reduce((a, r) => a + sumPeople(r), 0);
+  const shift = Math.round(list.reduce((a, r) => a + sumShift(r), 0) * 10) / 10;
+  const items = list.reduce((a, r) => a + r.items.length, 0);
+  $('#logStat').innerHTML = `共 <b>${list.length}</b> 天记录　·　人员 <b>${people}</b> 人·天　·　机械 <b>${shift}</b> 台班　·　工程量 <b>${items}</b> 项`;
+  $('#logList').innerHTML = list.length
+    ? list.map(logCardHTML).join('')
+    : `<div class="card empty-lg"><b>没有符合条件的记录</b>换一个日期范围或清空筛选条件试试</div>`;
+}
+
+/* =========================== 录入：行渲染 =========================== */
+function optHTML(list, val) {
+  const set = Array.from(new Set([...(list || []), val].filter(v => v !== undefined && v !== '')));
+  return `<option value="">—</option>` + set.map(v => `<option${v === val ? ' selected' : ''}>${esc(v)}</option>`).join('');
+}
+
+const ROW_TPL = {
+  teams: (v, i) => `<tr data-i="${i}">
+    <td><select data-k="team">${optHTML(state.teams, v.team)}</select></td>
+    <td><input data-k="trade" value="${esc(v.trade)}" placeholder="钢筋班"></td>
+    <td><input data-k="count" type="number" min="0" value="${v.count || ''}" placeholder="0"></td>
+    <td><input data-k="task" value="${esc(v.task)}" placeholder="3#墩墩柱钢筋绑扎"></td>
+    <td><button class="tbl-del" data-del="${i}" title="删除">×</button></td>
+  </tr>`,
+  machines: (v, i) => `<tr data-i="${i}">
+    <td><input data-k="name" list="dlMachine" value="${esc(v.name)}" placeholder="挖掘机"></td>
+    <td><input data-k="model" list="dlModel" value="${esc(v.model)}" placeholder="PC220"></td>
+    <td><input data-k="count" type="number" min="0" value="${v.count || ''}" placeholder="1"></td>
+    <td><input data-k="shift" type="number" min="0" step="0.5" value="${v.shift ?? ''}" placeholder="1"></td>
+    <td><select data-k="owner">${optHTML(['自有', '租赁'], v.owner || '自有')}</select></td>
+    <td><input data-k="note" value="${esc(v.note)}" placeholder="3#墩 / 备注"></td>
+    <td><button class="tbl-del" data-del="${i}" title="删除">×</button></td>
+  </tr>`,
+  items: (v, i) => `<tr data-i="${i}">
+    <td><select data-k="cat">${optHTML(Object.keys(state.dict), v.cat)}</select></td>
+    <td><input data-k="part" value="${esc(v.part)}" placeholder="3#墩墩柱"></td>
+    <td><input data-k="process" list="dlProcess" value="${esc(v.process)}" placeholder="钢筋绑扎"></td>
+    <td><input data-k="qty" type="number" min="0" step="0.01" value="${v.qty || ''}" placeholder="0"></td>
+    <td><input data-k="unit" list="dlUnit" value="${esc(v.unit)}" placeholder="m³"></td>
+    <td><input data-k="station" value="${esc(v.station)}" placeholder="K12+508"></td>
+    <td><input data-k="note" value="${esc(v.note)}" placeholder=""></td>
+    <td><button class="tbl-del" data-del="${i}" title="删除">×</button></td>
+  </tr>`,
+  safety: (v, i) => `<tr data-i="${i}">
+    <td><select data-k="type">${optHTML(['安全隐患', '质量', '监理指令', '验收', '其他'], v.type)}</select></td>
+    <td><input data-k="content" value="${esc(v.content)}" placeholder="3#墩临边防护缺失，当场补齐"></td>
+    <td><select data-k="status">${optHTML(['待处理', '整改中', '已整改', '已闭合'], v.status)}</select></td>
+    <td><button class="tbl-del" data-del="${i}" title="删除">×</button></td>
+  </tr>`
+};
+
+const ROW_EMPTY = {
+  teams: () => ({ team: '', trade: '', count: '', task: '' }),
+  machines: () => ({ name: '', model: '', count: 1, shift: 1, owner: '自有', note: '' }),
+  items: () => ({ cat: '', part: '', process: '', qty: '', unit: '', station: '', note: '' }),
+  safety: () => ({ type: '安全隐患', content: '', status: '待处理' })
+};
+const TBODY_ID = { teams: '#tbTeams', machines: '#tbMachines', items: '#tbItems', safety: '#tbSafety' };
+
+function renderRows(key) {
+  const box = $(TBODY_ID[key]);
+  const arr = draft[key] || [];
+  box.innerHTML = arr.length ? arr.map((v, i) => ROW_TPL[key](v, i)).join('')
+    : `<tr><td colspan="8"><div class="hint" style="padding:6px 0">还没有添加，点下方按钮新增一行</div></td></tr>`;
+}
+function renderEntryMedia() {
+  const box = $('#entryMedia');
+  const ph = draft.photos || [];
+  $('#photoCount').textContent = ph.length + ' 个';
+  box.innerHTML = ph.length
+    ? ph.map((f, i) => `${mediaHTML(f.id, f.name || '')}`).join('')
+    : `<div class="media-empty" style="grid-column:1/-1">还没有影像，点上方按钮上传现场照片或视频</div>`;
+}
+
+function newDraft(date) {
+  draft = {
+    id: '', date: date || todayStr(), weather: '', tempLow: '', tempHigh: '',
+    teams: [], machines: [], items: [], safety: [], photos: [], raw: ''
+  };
+  editingId = null;
+  syncEntryForm();
+}
+function syncEntryForm() {
+  $('#eDate').value = draft.date || '';
+  $('#eWeather').value = draft.weather || '';
+  $('#eLow').value = draft.tempLow === '' || draft.tempLow == null ? '' : draft.tempLow;
+  $('#eHigh').value = draft.tempHigh === '' || draft.tempHigh == null ? '' : draft.tempHigh;
+  $('#eRaw').value = draft.raw || '';
+  ['teams', 'machines', 'items', 'safety'].forEach(renderRows);
+  renderEntryMedia();
+  const b = $('#entryBanner');
+  if (editingId) {
+    const r = state.records.find(x => x.id === editingId);
+    $('#entryBannerTxt').textContent = `正在编辑 ${r ? r.date : ''} 的记录，保存后将覆盖原记录`;
+    b.style.display = 'flex';
+  } else b.style.display = 'none';
+}
+function loadRecordToDraft(id) {
+  const r = state.records.find(x => x.id === id);
+  if (!r) return;
+  draft = clone(r);
+  editingId = r.id;
+  syncEntryForm();
+  switchView('entry');
+}
+
+/* =========================== 视图切换 =========================== */
+const VIEW_TITLE = { wall: '总览大屏', logs: '日志台账', entry: '每日录入', media: '影像库', settings: '基础设置' };
+function switchView(v) {
+  $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  $$('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
+  $('#tbTitle').textContent = VIEW_TITLE[v] || '';
+  const p = state.project;
+  updateBranding();
+  if (v === 'wall') renderWall();
+  if (v === 'logs') renderLogs();
+  if (v === 'media') renderMedia();
+  if (v === 'settings') renderSettings();
+  if (v === 'entry') { if (!draft) newDraft(); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function renderAll() { renderWall(); renderLogs(); renderMedia(); renderSettings(); }
+
+/* =========================== 影像库 =========================== */
+function renderMedia() {
+  const from = $('#mFrom').value, to = $('#mTo').value, type = $('#mType').value;
+  const groups = [];
+  sortedRecords().slice().reverse().forEach(r => {
+    if (from && r.date < from) return;
+    if (to && r.date > to) return;
+    const fs = r.photos.filter(f => {
+      const m = mediaCache.get(f.id);
+      const t = (m && m.type) || '';
+      if (type === 'image') return !t.startsWith('video');
+      if (type === 'video') return t.startsWith('video');
+      return true;
+    });
+    if (fs.length) groups.push({ date: r.date, weather: r.weather, photos: fs });
+  });
+  const total = groups.reduce((a, g) => a + g.photos.length, 0);
+  $('#mediaStat').textContent = `${groups.length} 天 / ${total} 个影像`;
+  const box = $('#mediaList');
+  if (!total) {
+    box.innerHTML = `<div class="card empty-lg"><b>还没有影像记录</b>在「每日录入」里上传照片和视频，会按日期自动归档到这里</div>`;
+    return;
+  }
+  box.innerHTML = groups.map(g => `<div class="card pad" style="margin-bottom:12px">
+    <div class="ct">${esc(fmtCN(g.date))} ${esc(weekOf(g.date))}<span class="ct-r">${esc(g.weather || '')}　${g.photos.length} 个</span></div>
+    <div class="media-grid">${g.photos.map(f => mediaHTML(f.id, f.name || '')).join('')}</div>
+  </div>`).join('');
+}
+
+/* =========================== 设置 =========================== */
+function renderSettings() {
+  const p = state.project;
+  $('#pName').value = p.name || '';
+  $('#pSection').value = p.section || '';
+  $('#pContractor').value = p.contractor || '';
+  $('#pSupervisor').value = p.supervisor || '';
+  $('#pAuthor').value = p.author || '';
+  $('#pRole').value = p.role || '';
+  $('#pPhase').value = p.phase || '';
+  $('#pMileage').value = p.mileage || '';
+  $('#pTarget').value = p.targetDate || '';
+
+  $('#teamTags').innerHTML = state.teams.length
+    ? state.teams.map((t, i) => `<span class="tg">${esc(t)}<button data-team-del="${i}" title="删除">×</button></span>`).join('')
+    : '<span class="hint">还没有劳务队</span>';
+
+  $('#tbMachineDict').innerHTML = state.machineDict.length
+    ? state.machineDict.map((m, i) => `<tr data-i="${i}">
+        <td><input data-md="name" value="${esc(m.name)}" placeholder="挖掘机"></td>
+        <td><input data-md="model" value="${esc(m.model)}" placeholder="PC220"></td>
+        <td><select data-md="owner">${optHTML(['自有', '租赁'], m.owner || '自有')}</select></td>
+        <td><button class="tbl-del" data-md-del="${i}" title="删除">×</button></td>
+      </tr>`).join('')
+    : `<tr><td colspan="4"><div class="hint">还没有设备</div></td></tr>`;
+
+  $('#dictEditor').innerHTML = Object.entries(state.dict).map(([k, v]) => `<div class="field" style="margin-bottom:9px">
+      <label>${esc(k)}</label>
+      <textarea data-cat="${esc(k)}" rows="2">${esc((v || []).join('、'))}</textarea>
+    </div>`).join('');
+  updateStoreInfo();
+  if (typeof renderCloud === 'function') renderCloud();
+}
+function updateStoreInfo() {
+  const el = $('#storeInfo');
+  if (!el) return;
+  let ls = 0;
+  try { ls = new Blob([localStorage.getItem(LS_KEY) || '']).size; } catch (e) { }
+  let ms = 0;
+  mediaCache.forEach(m => { ms += (m.size || (m.blob ? m.blob.size : 0)) || 0; });
+  const mb = x => (x / 1024 / 1024).toFixed(2) + ' MB';
+  const kb = x => (x / 1024).toFixed(1) + ' KB';
+  el.innerHTML = `记录数据 ${kb(ls)}（浏览器上限约 5 MB）　·　影像 ${mediaCache.size} 个 / ${mb(ms)}（IndexedDB，无 5 MB 限制）　·　最近保存 ${new Date().toLocaleTimeString('zh-CN')}`;
+  const hint = $('#sideHint');
+  if (hint) hint.textContent = `${state.records.length} 天记录 · ${mediaCache.size} 个影像`;
+}
+
+/* =========================== 导入导出 =========================== */
+function download(name, text, mime) {
+  const blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function exportJSON() {
+  const data = { ...state, exportedAt: new Date().toISOString() };
+  download(`施工日志备份_${todayStr()}.json`, JSON.stringify(data, null, 2), 'application/json');
+  toast('已导出 JSON 备份（不含影像文件）');
+}
+function exportCSV() {
+  const list = filterRecords(currentFilter());
+  const head = ['日期', '星期', '天气', '温度', '劳务队', '工种', '人数', '作业内容', '设备', '型号', '数量', '台班', '权属', '类别', '部位', '工序', '工程量', '单位', '桩号', '安全质量', '状态'];
+  const rows = [];
+  list.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(r => {
+    const n = Math.max(r.teams.length, r.machines.length, r.items.length, 1);
+    const safeTxt = r.safety.map(s => s.type + ':' + s.content).join(' / ');
+    const safeSt = r.safety.map(s => s.status).join(' / ');
+    for (let i = 0; i < n; i++) {
+      const t = r.teams[i] || {}, m = r.machines[i] || {}, it = r.items[i] || {};
+      rows.push([
+        r.date, weekOf(r.date), r.weather || '', (r.tempLow ?? '') + (r.tempHigh !== '' && r.tempHigh != null ? '~' + r.tempHigh : ''),
+        t.team || '', t.trade || '', t.count || '', t.task || '',
+        m.name || '', m.model || '', m.count || '', m.shift || '', m.owner || '',
+        it.cat || '', it.part || '', it.process || '', it.qty || '', it.unit || '', it.station || '',
+        i === 0 ? safeTxt : '', i === 0 ? safeSt : ''
+      ]);
+    }
+  });
+  const csv = [head, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  download(`施工日志_${todayStr()}.csv`, '\ufeff' + csv, 'text/csv;charset=utf-8');
+  toast(`已导出 ${list.length} 天记录`);
+}
+</script><script>
+/* ===================================================================
+   云同步（Supabase REST，无第三方库）
+   用途：手机 ↔ 电脑 同一份数据。单人使用，不做多人协作与权限。
+   鉴权：Supabase Auth 邮箱密码 + RLS（行级安全），anon key 可公开
+   =================================================================== */
+const CLOUD_KEY = 'siteLog.cloud.v1';
+/* 已为健健预置好的云端地址与公开密钥，换项目时才需要改 */
+const CLOUD_DEFAULT_URL = 'https://opynigybxmwbabjhmgmp.supabase.co';
+const CLOUD_DEFAULT_KEY = 'sb_publishable_BbGfbJs1rn9770XlQjLX4Q_e9CoumbI';
+const cloud = {
+  url: CLOUD_DEFAULT_URL, key: CLOUD_DEFAULT_KEY, email: '', password: '',
+  session: null, auto: true, lastSync: ''
+};
+let cloudBusy = false;
+let cloudTimer = null;
+
+function cloudLoadCfg() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+    Object.keys(s).forEach(k => { if (k in cloud) cloud[k] = s[k]; });
+  } catch (e) { }
+  if (!cloud.url) cloud.url = CLOUD_DEFAULT_URL;
+  if (!cloud.key) cloud.key = CLOUD_DEFAULT_KEY;
+}
+function cloudSaveCfg() {
+  try {
+    localStorage.setItem(CLOUD_KEY, JSON.stringify({
+      url: cloud.url, key: cloud.key, email: cloud.email,
+      session: cloud.session, auto: cloud.auto, lastSync: cloud.lastSync
+    }));
+  } catch (e) { }
+}
+const cloudReady = () => !!(cloud.url && cloud.key);
+
+function cloudState(text, kind) {
+  const el = $('#cloudState');
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = kind === 'err' ? '#d0473f' : kind === 'ok' ? '#1a9b70' : '';
+}
+
+async function cloudAuth(mode) {
+  if (!cloudReady()) throw new Error('先填 Project URL 和 anon key 并保存');
+  if (!cloud.email || !cloud.password) throw new Error('先填邮箱和密码');
+  const body = { email: cloud.email, password: cloud.password };
+  const url = `${cloud.url.replace(/\/$/, '')}/auth/v1/${mode === 'signup' ? 'signup' : 'token?grant_type=password'}`;
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'apikey': cloud.key },
+    body: JSON.stringify(body)
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.msg || j.message || ('请求失败 ' + r.status));
+  if (j.access_token) {
+    cloud.session = {
+      access_token: j.access_token, refresh_token: j.refresh_token,
+      expires_at: Date.now() + (j.expires_in || 3600) * 1000, user: j.user
+    };
+    cloud.email = (j.user && j.user.email) || cloud.email;
+    cloudSaveCfg();
+    return j;
+  }
+  /* 注册成功但需邮箱确认 */
+  return j;
+}
+
+async function cloudToken() {
+  if (!cloud.session) throw new Error('还没登录');
+  if (Date.now() < (cloud.session.expires_at || 0) - 60000) return cloud.session.access_token;
+  const url = `${cloud.url.replace(/\/$/, '')}/auth/v1/token?grant_type=refresh_token`;
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'apikey': cloud.key },
+    body: JSON.stringify({ refresh_token: cloud.session.refresh_token })
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) { cloud.session = null; cloudSaveCfg(); throw new Error('登录已过期，请重新登录'); }
+  cloud.session.access_token = j.access_token;
+  cloud.session.refresh_token = j.refresh_token;
+  cloud.session.expires_at = Date.now() + (j.expires_in || 3600) * 1000;
+  cloudSaveCfg();
+  return j.access_token;
+}
+
+async function cloudSync(silent) {
+  if (cloudBusy) return;
+  if (!cloudReady()) { if (!silent) toast('先填 Project URL 和 anon key'); return; }
+  if (!cloud.session) { if (!silent) toast('先点「登录」'); return; }
+  cloudBusy = true;
+  cloudState('同步中…');
+  try {
+    const tk = await cloudToken();
+    const base = cloud.url.replace(/\/$/, '');
+    const H = { 'apikey': cloud.key, 'Authorization': 'Bearer ' + tk };
+
+    /* 1) 拉取 */
+    const r = await fetch(`${base}/rest/v1/logs?select=id,date,payload,updated_at&limit=3000`, { headers: H });
+    if (!r.ok) {
+      const t = await r.text();
+      throw new Error('拉取失败 ' + r.status + (t ? '：' + t.slice(0, 90) : '（表还没建？见说明）'));
+    }
+    const rows = await r.json();
+    let added = 0, updated = 0;
+    const byDate = new Map(state.records.map(x => [x.date, x]));
+    rows.forEach(row => {
+      const p = row.payload;
+      if (!p || !p.date) return;
+      p.updatedAt = p.updatedAt || row.updated_at || '';
+      const local = byDate.get(p.date);
+      if (!local) { state.records.push(p); byDate.set(p.date, p); added++; return; }
+      if ((p.updatedAt || '') > (local.updatedAt || '')) { Object.assign(local, p); updated++; }
+    });
+
+    /* 2) 上传（全量 upsert，按 id 合并） */
+    const uid_ = cloud.session.user && cloud.session.user.id;
+    const payload = state.records.map(rec => ({
+      id: rec.id,
+      user_id: uid_,
+      date: rec.date,
+      payload: rec,
+      updated_at: rec.updatedAt || new Date().toISOString()
+    }));
+    if (payload.length) {
+      const up = await fetch(`${base}/rest/v1/logs?on_conflict=id`, {
+        method: 'POST',
+        headers: Object.assign({}, H, {
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates,return=minimal'
+        }),
+        body: JSON.stringify(payload)
+      });
+      if (!up.ok) {
+        const t = await up.text();
+        throw new Error('上传失败 ' + up.status + (t ? '：' + t.slice(0, 90) : ''));
+      }
+    }
+
+    state.records.sort((a, b) => b.date.localeCompare(a.date));
+    cloud.lastSync = new Date().toLocaleString('zh-CN');
+    cloudSaveCfg();
+    persist(true);
+    renderAll();
+    refreshFilters();
+    cloudState('已同步 ' + cloud.lastSync, 'ok');
+    if (!silent) toast(`同步完成：下载新增 ${added} 天，更新 ${updated} 天，上传 ${payload.length} 天`);
+  } catch (err) {
+    cloudState('同步失败：' + err.message.slice(0, 40), 'err');
+    if (!silent) toast(err.message.slice(0, 60));
+  } finally {
+    cloudBusy = false;
+  }
+}
+
+function cloudAutoPush() {
+  if (!cloud.auto || !cloudReady() || !cloud.session || cloudBusy) return;
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(() => { cloudSync(true); }, 1500);
+}
+
+function renderCloud() {
+  if (!$('#cUrl')) return;
+  $('#cUrl').value = cloud.url || '';
+  $('#cKey').value = cloud.key || '';
+  $('#cEmail').value = cloud.email || '';
+  $('#cAuto').checked = !!cloud.auto;
+  if (!cloudReady()) cloudState('未配置');
+  else if (!cloud.session) cloudState('已配置，未登录');
+  else cloudState('已登录 ' + (cloud.email || ''), 'ok');
+}
+
+function bindCloud() {
+  renderCloud();
+  $('#btnCloudSave').addEventListener('click', () => {
+    cloud.url = ($('#cUrl').value || '').trim().replace(/\/$/, '');
+    cloud.key = ($('#cKey').value || '').trim();
+    cloud.email = ($('#cEmail').value || '').trim();
+    cloud.password = $('#cPass').value || '';
+    cloudSaveCfg();
+    renderCloud();
+    toast(cloudReady() ? '配置已保存，接着点「登录」' : '还缺 Project URL 或 anon key');
+  });
+  $('#btnCloudLogin').addEventListener('click', async () => {
+    cloud.url = ($('#cUrl').value || '').trim().replace(/\/$/, '');
+    cloud.key = ($('#cKey').value || '').trim();
+    cloud.email = ($('#cEmail').value || '').trim();
+    cloud.password = $('#cPass').value || '';
+    try {
+      const j = await cloudAuth('login');
+      cloudState('已登录 ' + cloud.email, 'ok');
+      toast('登录成功，开始同步');
+      await cloudSync(false);
+    } catch (err) {
+      cloudState('登录失败', 'err');
+      toast(err.message.slice(0, 70));
+    }
+  });
+  $('#btnCloudSignup').addEventListener('click', async () => {
+    cloud.url = ($('#cUrl').value || '').trim().replace(/\/$/, '');
+    cloud.key = ($('#cKey').value || '').trim();
+    cloud.email = ($('#cEmail').value || '').trim();
+    cloud.password = $('#cPass').value || '';
+    try {
+      const j = await cloudAuth('signup');
+      if (cloud.session) { toast('注册并登录成功'); await cloudSync(false); }
+      else toast('注册成功，去邮箱点确认链接后再「登录」');
+      renderCloud();
+    } catch (err) {
+      toast(err.message.slice(0, 70));
+    }
+  });
+  $('#btnCloudSync').addEventListener('click', () => { cloudSync(false); });
+  $('#cAuto').addEventListener('change', e => {
+    cloud.auto = e.target.checked; cloudSaveCfg();
+  });
+}
+
+async function cloudBootstrap() {
+  cloudLoadCfg();
+  if (cloudReady() && cloud.session && cloud.auto) {
+    setTimeout(() => cloudSync(true), 800);
+  }
+}
+</script><script>
+/* =========================== 文字 / 语音转写 解析 =========================== */
+const MACHINE_WORDS = ['旋挖钻机', '冲击钻机', '打桩机', '挖掘机', '挖机', '装载机', '推土机', '压路机', '平地机',
+  '摊铺机', '铣刨机', '汽车吊', '吊车', '塔吊', '龙门吊', '架桥机', '混凝土泵车', '泵车', '混凝土罐车', '罐车',
+  '自卸车', '运输车', '洒水车', '空压机', '发电机组', '发电机', '钢筋切断机', '钢筋弯曲机', '电焊机', '拌合站'];
+
+const UNIT_MAP = { '方': 'm³', '立方米': 'm³', 'm3': 'm³', '㎥': 'm³', '㎡': 'm²', '平米': 'm²', '平方米': 'm²', 'm2': 'm²', '米': 'm', '吨': 't' };
+const UNIT_RE = /(\d+(?:\.\d+)?)\s*(m³|m3|㎥|立方米|方|m²|m2|㎡|平方米|平米|根|榀|片|块|个|座|处|道|延米|米|t|吨|套|车|孔|组|批|次|点)/i;
+const SAFE_RE = /安全|隐患|整改|验收|监理|质量|返工|停工|罚款|通知单|下发|要求|抽查|检测|保护层|养护/;
+const WEATHERS = ['晴转多云', '多云转晴', '阴转晴', '晴', '多云', '阴', '小雨', '中雨', '大雨', '暴雨', '阵雨', '小雪', '中雪', '大雪', '雪', '雾', '大风'];
+
+/* 类别识别：按公路工程单位工程，顺序敏感 */
+const CAT_RULES = [
+  ['交通安全设施', /标线|标志|护栏|隔离栅|轮廓标|防眩|里程碑|交安/],
+  ['机电工程', /通信管道|监控|收费|机电|供配电|照明|消防/],
+  ['绿化环保', /绿化|复垦|声屏障|水土保持|植草|种树/],
+  ['房建', /服务区|房建|养护工区/],
+  ['隧道', /隧道|洞身|二衬|仰拱|初期支护|洞门/],
+  ['涵洞通道', /涵洞|盖板涵|箱涵|通道|圆管涵|拱涵/],
+  ['路面', /路面|底基层|基层|面层|沥青|水稳|摊铺|封层|透层/],
+  ['桥梁', /桥|墩|承台|系梁|盖梁|箱梁|桩基|钻孔|桩头|支座|铺装|伸缩缝|湿接缝|横隔板|搭板|锥坡|张拉|压浆|梁板/],
+  ['路基', /路基|填筑|挖方|清表|冲击碾压|强夯|边坡|排水沟|边沟|路床|台背|挡墙|弃土/],
+  ['试验检测', /检测|试验|配合比|压实度|抽检|取样/],
+  ['交工验收', /交工|竣工|通车|缺陷整改/],
+  ['施工准备', /便道|便桥|拌合站|预制场|加工场|驻地|围挡|临时用电|复测|征拆|梁场/],
+  ['其他', /[\s\S]*/]
+];
+function guessCat(txt) {
+  for (const [k, re] of CAT_RULES) if (re.test(txt)) return k;
+  return '其他';
+}
+function guessProcess(txt) {
+  const all = [];
+  Object.values(state.dict).forEach(arr => (arr || []).forEach(w => all.push(w)));
+  all.sort((a, b) => b.length - a.length);
+  for (const w of all) if (w && txt.includes(w)) return w;
+  const verbs = ['钢筋绑扎', '模板安装', '混凝土浇筑', '土方填筑', '土方开挖', '钻孔', '清孔', '架设', '张拉', '压浆',
+    '凿除', '整修', '防护', '碾压', '安装', '浇筑', '绑扎', '填筑', '开挖', '钻进', '切割', '焊接', '清扫', '养护', '摊铺'];
+  for (const v of verbs) if (txt.includes(v)) return v;
+  return '';
+}
+function guessPart(txt, station) {
+  let t = station ? txt.replace(station, ' ') : txt;
+  const m = t.match(/(\d+#\s*[^\s，,。、：]{0,8}(?:墩柱|墩身|盖梁|承台|系梁|桥台|桥墩|桩基|箱梁|预制梁|涵洞|通道|梁|墩))/);
+  if (m) return m[1].replace(/\s+/g, '');
+  if (station) return station;
+  return '';
+}
+
+function parseDaily(text) {
+  const res = { date: '', weather: '', tempLow: '', tempHigh: '', teams: [], machines: [], items: [], safety: [], hit: 0 };
+
+  /* 日期 */
+  let m = text.match(/(20\d{2})\s*[年\-\/\.]\s*(\d{1,2})\s*[月\-\/\.]\s*(\d{1,2})/);
+  if (m) res.date = `${m[1]}-${pad2(m[2])}-${pad2(m[3])}`;
+  else if (/昨天/.test(text)) { const d = new Date(); d.setDate(d.getDate() - 1); res.date = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+  else if (/今天|今日/.test(text)) res.date = todayStr();
+
+  /* 天气温度 */
+  for (const w of WEATHERS) { if (text.includes(w)) { res.weather = w; break; } }
+  const t = text.match(/(-?\d{1,2})\s*[~～\-—到至]\s*(-?\d{1,2})\s*℃/);
+  if (t) { res.tempLow = +t[1]; res.tempHigh = +t[2]; }
+
+  /* 切分：整行安全质量问题不拆句，其余按标点拆成子句 */
+  const clauses = [];
+  text.split(/\r?\n/).map(s => s.trim()).filter(Boolean).forEach(line => {
+    if (/^\d{4}\s*[年\-\/]/.test(line) && line.length < 30) return;
+    if (/^\s*(最低|最高)?温/.test(line)) return;
+    if (SAFE_RE.test(line) && !/\d{1,3}\s*人/.test(line) && !/台班/.test(line)) {
+      clauses.push({ t: 'safe', v: line });
+      return;
+    }
+    line.replace(/[（(][^）)]*[）)]/g, ' ')
+      .split(/[，,；;。、]/).map(s => s.trim()).filter(s => s.length > 1)
+      .forEach(s => clauses.push({ t: 'c', v: s }));
+  });
+
+  const teamNames = state.teams.slice().sort((a, b) => b.length - a.length);
+  const machNames = Array.from(new Set([...MACHINE_WORDS, ...state.machineDict.map(x => x.name)])).sort((a, b) => b.length - a.length);
+  let lastTeam = null;
+
+  for (const cl of clauses) {
+    const c = cl.v;
+
+    /* ① 安全质量与问题 */
+    if (cl.t === 'safe') {
+      const content = c.replace(/^[【\[\(]?\s*(安全|质量|监理|隐患|问题|注意事项)\s*[】\]\)]?\s*[：:]\s*/, '');
+      const type = /监理/.test(c) ? '监理指令' : /验收/.test(c) ? '验收'
+        : (/质量|抽查|检测|养护|返工|保护层|强度|标高/.test(c) ? '质量' : '安全隐患');
+      const status = /已整改|已闭合|已完成|已处理|通过/.test(c) ? '已整改'
+        : (/整改中|正在整改/.test(c) ? '整改中' : '待处理');
+      res.safety.push({ type, content, status });
+      res.hit++; lastTeam = null; continue;
+    }
+
+    /* ② 机械（含"人"字的不当机械处理） */
+    const mh = !/\d{1,3}\s*人/.test(c) && machNames.find(w => c.includes(w));
+    if (mh) {
+      const cntM = c.match(/(\d+)\s*(?:台|辆|部|套)/);
+      const cnt = cntM ? +cntM[1] : 1;
+      const shiftM = c.match(/(\d+(?:\.\d+)?)\s*台班/);
+      const md = state.machineDict.find(x => x.name === mh)
+        || state.machineDict.find(x => x.name && (x.name.includes(mh) || mh.includes(x.name)));
+      let note = c.replace(mh, ' ')
+        .replace(/\d+(?:\.\d+)?\s*(台班|台|辆|部|套)/g, ' ')
+        .replace(/[，,、：:\s]+/g, ' ').trim();
+      if (md && md.model) note = note.replace(new RegExp(md.model.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), ' ');
+      note = note.replace(/[，,、：:\s]+/g, ' ').trim();
+      if (/^\d+(\.\d+)?\s*[tT]$/.test(note)) note = '';
+      if (note.length < 2) note = '';
+      res.machines.push({
+        name: mh, model: md ? md.model : '', count: cnt,
+        shift: shiftM ? +shiftM[1] : cnt, owner: md ? (md.owner || '自有') : '自有', note
+      });
+      res.hit++; continue;
+    }
+
+    /* ③ 人员与劳务队 */
+    const ppl = c.match(/(\d{1,3})\s*人/);
+    const tm = teamNames.find(w => c.includes(w)) || (c.match(/([\u4e00-\u9fa5]{1,4}队)/) || [])[1];
+    if (ppl || tm) {
+      const count = ppl ? +ppl[1] : 0;
+      let task = c;
+      if (tm) task = task.replace(tm, '');
+      task = task.replace(/(\d{1,3})\s*人/, '').replace(/^[，,：:\s、]+|[，,：:\s、]+$/g, '').trim();
+      const trade = (c.match(/(钢筋班|模板班|混凝土班|土方班|钻孔班|砌筑班|架子班|电焊班|机械班|摊铺班|杂工|普工)/) || [])[1] || '';
+      const team = { team: tm || '', trade, count, task };
+      res.teams.push(team);
+      lastTeam = task ? null : team;
+      res.hit++; continue;
+    }
+
+    /* ④ 工程量 */
+    const u = c.match(UNIT_RE);
+    if (u) {
+      const station = (c.match(/K\d+\+\d+(?:[~\-]K?\d+\+\d+)?/i) || [])[0] || '';
+      const it = {
+        cat: guessCat(c),
+        part: guessPart(c, station),
+        process: guessProcess(c),
+        qty: +u[1],
+        unit: UNIT_MAP[u[2]] || u[2],
+        station, note: ''
+      };
+      res.items.push(it);
+      if (lastTeam && !lastTeam.task) lastTeam.task = (it.part || '') + (it.process || '');
+      lastTeam = null;
+      res.hit++; continue;
+    }
+  }
+
+  /* 同队同名合并人数 */
+  const seen = new Map();
+  res.teams = res.teams.filter(t => {
+    const k = (t.team || '') + '|' + (t.trade || '');
+    if (seen.has(k)) { seen.get(k).count += t.count; return false; }
+    seen.set(k, t); return true;
+  });
+  return res;
+}
+
+function applyParsed(p) {
+  if (p.date) draft.date = p.date;
+  if (p.weather) draft.weather = p.weather;
+  if (p.tempLow !== '' && p.tempLow != null) draft.tempLow = p.tempLow;
+  if (p.tempHigh !== '' && p.tempHigh != null) draft.tempHigh = p.tempHigh;
+  draft.teams = draft.teams.concat(p.teams);
+  draft.machines = draft.machines.concat(p.machines);
+  draft.items = draft.items.concat(p.items);
+  draft.safety = draft.safety.concat(p.safety);
+  syncEntryForm();
+}
+
+/* =========================== 初始化与交互绑定 =========================== */
+function ensureDatalists() {
+  const mk = (id, arr) => {
+    let dl = document.getElementById(id);
+    if (!dl) { dl = document.createElement('datalist'); dl.id = id; document.body.appendChild(dl); }
+    dl.innerHTML = Array.from(new Set(arr.filter(Boolean))).map(v => `<option value="${esc(v)}">`).join('');
+  };
+  mk('dlMachine', [...MACHINE_WORDS, ...state.machineDict.map(m => m.name)]);
+  mk('dlModel', state.machineDict.map(m => m.model));
+  mk('dlProcess', Object.values(state.dict).flat());
+  mk('dlUnit', ['m³', 'm²', 'm', '延米', '根', '榀', '根', '块', '座', '个', '处', '道', 't', '套', '车', '次', '点']);
+}
+
+function refreshFilters() {
+  const cat = $('#fCat').value, team = $('#fTeam').value;
+  $('#fCat').innerHTML = '<option value="">全部类别</option>' +
+    Object.keys(state.dict).map(k => `<option${k === cat ? ' selected' : ''}>${esc(k)}</option>`).join('');
+  $('#fTeam').innerHTML = '<option value="">全部劳务队</option>' +
+    state.teams.map(k => `<option${k === team ? ' selected' : ''}>${esc(k)}</option>`).join('');
+}
+
+function bindOnce() {
+  /* 导航 */
+  $('#nav').addEventListener('click', e => {
+    const b = e.target.closest('.nav-btn'); if (b) switchView(b.dataset.view);
+  });
+  $('#btnQuickAdd').addEventListener('click', () => { newDraft(todayStr()); switchView('entry'); });
+
+  /* 大屏范围 */
+  $('#wallRange').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    wallRange = b.dataset.range;
+    $$('#wallRange button').forEach(x => x.classList.toggle('on', x === b));
+    renderWall();
+  });
+
+  /* 台账筛选 */
+  ['#fFrom', '#fTo', '#fCat', '#fTeam'].forEach(s => $(s).addEventListener('change', renderLogs));
+  $('#fKey').addEventListener('input', () => { clearTimeout(window.__k); window.__k = setTimeout(renderLogs, 220); });
+  $('#btnResetFilter').addEventListener('click', () => {
+    $('#fFrom').value = ''; $('#fTo').value = ''; $('#fCat').value = ''; $('#fTeam').value = ''; $('#fKey').value = '';
+    renderLogs();
+  });
+  $('#btnExportCsv').addEventListener('click', exportCSV);
+  $('#btnPrint').addEventListener('click', () => { $$('.log').forEach(l => l.classList.add('open')); window.print(); });
+
+  /* 台账卡片展开 / 编辑 / 删除 */
+  $('#logList').addEventListener('click', async e => {
+    const act = e.target.closest('[data-act]');
+    const card = e.target.closest('.log');
+    if (!card) return;
+    const id = card.dataset.id;
+    if (act) {
+      e.stopPropagation();
+      if (act.dataset.act === 'edit') loadRecordToDraft(id);
+      if (act.dataset.act === 'del') {
+        if (!confirm('确定删除这一天的记录？删除后不可恢复。')) return;
+        const r = state.records.find(x => x.id === id);
+        if (r) for (const f of r.photos) { try { await mediaDel(f.id); } catch (_) { } mediaCache.delete(f.id); }
+        state.records = state.records.filter(x => x.id !== id);
+        persist(); renderAll(); toast('已删除');
+      }
+      return;
+    }
+    if (e.target.closest('.media-item')) return;
+    card.classList.toggle('open');
+  });
+
+  /* 录入：动态行 */
+  Object.keys(TBODY_ID).forEach(key => {
+    const tb = $(TBODY_ID[key]);
+    const onEdit = e => {
+      const tr = e.target.closest('tr'); if (!tr || tr.dataset.i == null) return;
+      const k = e.target.dataset.k; if (!k) return;
+      draft[key][+tr.dataset.i][k] = e.target.value;
+      markDirty();
+    };
+    tb.addEventListener('input', onEdit);
+    tb.addEventListener('change', onEdit);
+    tb.addEventListener('click', e => {
+      const b = e.target.closest('[data-del]'); if (!b) return;
+      draft[key].splice(+b.dataset.del, 1);
+      renderRows(key); markDirty();
+    });
+  });
+  $$('[data-add]').forEach(b => b.addEventListener('click', () => {
+    const key = b.dataset.add;
+    draft[key].push(ROW_EMPTY[key]());
+    renderRows(key); markDirty();
+  }));
+
+  /* 录入：基本信息 */
+  $('#eDate').addEventListener('input', e => { draft.date = e.target.value; markDirty(); });
+  $('#eWeather').addEventListener('input', e => { draft.weather = e.target.value; markDirty(); });
+  $('#eLow').addEventListener('input', e => { draft.tempLow = e.target.value; markDirty(); });
+  $('#eHigh').addEventListener('input', e => { draft.tempHigh = e.target.value; markDirty(); });
+  $('#eRaw').addEventListener('input', e => { draft.raw = e.target.value; markDirty(); });
+
+  /* 录入：影像 */
+  $('#btnPickMedia').addEventListener('click', () => $('#fileMedia').click());
+  $('#fileMedia').addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    toast(`正在保存 ${files.length} 个影像…`);
+    for (const f of files) {
+      const id = uid();
+      const rec = { id, name: f.name, type: f.type, size: f.size, date: todayStr(), blob: f };
+      try {
+        await mediaPut(rec);
+        mediaCache.set(id, rec);
+        draft.photos.push({ id, name: f.name, type: f.type });
+      } catch (err) { console.error(err); toast('影像保存失败：' + f.name); }
+    }
+    e.target.value = '';
+    renderEntryMedia(); updateStoreInfo(); toast('影像已保存');
+  });
+
+  /* 录入：解析 */
+  $('#btnParse').addEventListener('click', () => {
+    const txt = $('#parseInput').value.trim();
+    if (!txt) { toast('先粘贴一段文字'); return; }
+    if (/^[\[{]/.test(txt)) {
+      try {
+        const obj = JSON.parse(txt);
+        const recs = Array.isArray(obj) ? obj : (Array.isArray(obj.records) ? obj.records : [obj]);
+        let n = 0;
+        recs.forEach(r => {
+          if (!r.date) return;
+          r.id = r.id || uid();
+          const norm = normalize({ records: [r] }).records[0];
+          const i = state.records.findIndex(x => x.id === norm.id || x.date === norm.date);
+          if (i >= 0) state.records[i] = norm; else state.records.push(norm);
+          n++;
+        });
+        state.records.sort((a, b) => b.date.localeCompare(a.date));
+        persist(); renderAll(); $('#parseInput').value = '';
+        toast(`已导入 ${n} 天记录`);
+      } catch (err) { toast('JSON 解析失败，请检查格式'); }
+      return;
+    }
+    const p = parseDaily(txt);
+    if (!p.hit) { toast('没识别出内容，请检查格式或手动录入'); return; }
+    applyParsed(p);
+    if (!draft.raw) { draft.raw = txt; $('#eRaw').value = txt; }
+    markDirty();
+    toast(`已识别：人员 ${p.teams.length} · 机械 ${p.machines.length} · 工程量 ${p.items.length} · 问题 ${p.safety.length}`);
+  });
+
+  /* 录入：语音口述（浏览器语音识别，需联网） */
+  let recog = null, recording = false, recogErr = false;
+  const micBtn = $('#btnMic');
+  const micIdle = () => {
+    recording = false;
+    micBtn.classList.remove('rec');
+    micBtn.textContent = '🎤 语音口述';
+  };
+  micBtn.addEventListener('click', () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast('这个浏览器不支持语音识别，请把语音文件发给我转写'); return; }
+    if (recording) { try { recog.stop(); } catch (e) { } return; }
+    const ta = $('#parseInput');
+    const base = ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n' : '';
+    let finalText = '';
+    recogErr = false;
+    try {
+      recog = new SR();
+      recog.lang = 'zh-CN';
+      recog.continuous = true;
+      recog.interimResults = true;
+      recog.onstart = () => {
+        recording = true;
+        micBtn.classList.add('rec');
+        micBtn.textContent = '■ 停止';
+        $('#micHint').textContent = '正在听，说完点「停止」，会自动解析';
+      };
+      recog.onresult = e => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const r = e.results[i];
+          if (r.isFinal) finalText += r[0].transcript.replace(/\s+/g, '') + '\n';
+          else interim += r[0].transcript;
+        }
+        ta.value = base + finalText + interim;
+      };
+      recog.onerror = ev => {
+        recogErr = true;
+        const map = {
+          'not-allowed': '麦克风权限被拒绝，或本地文件不允许调用识别服务，改成发语音文件给我',
+          'service-not-allowed': '浏览器禁止使用识别服务，改成发语音文件给我转写',
+          'network': '识别服务需要联网，当前网络不通',
+          'audio-capture': '没检测到麦克风设备',
+          'no-speech': '没听到声音，再说一次',
+          'aborted': '已取消'
+        };
+        toast(map[ev.error] || ('语音识别失败：' + ev.error));
+        micIdle();
+      };
+      recog.onend = () => {
+        micIdle();
+        $('#micHint').textContent = '也可以粘贴 JSON 直接导入；语音口述需联网，不能用时把语音文件发给我转写';
+        if (!recogErr && ta.value.trim()) $('#btnParse').click();
+      };
+      recog.start();
+    } catch (err) {
+      micIdle();
+      toast('语音识别启动失败：' + err.message);
+    }
+  });
+
+  /* 录入：保存 */
+  $('#btnSaveRecord').addEventListener('click', () => {
+    if (!draft.date) { toast('请选择施工日期'); return; }
+    if (!draft.teams.length && !draft.machines.length && !draft.items.length && !draft.safety.length) {
+      toast('这一天还没有任何内容，先添加人员或工程量'); return;
+    }
+    if (!draft.id) draft.id = uid();
+    const clean = clone(draft);
+    delete clean.seed;
+    clean.updatedAt = new Date().toISOString();
+    const idx = state.records.findIndex(r => r.id === clean.id);
+    if (idx >= 0) state.records[idx] = clean; else state.records.push(clean);
+    state.records.sort((a, b) => b.date.localeCompare(a.date));
+    persist(); renderAll();
+    toast('已保存 ' + clean.date + ' 的记录');
+    newDraft(clean.date);
+    $('#parseInput').value = '';
+    switchView('logs');
+  });
+  $('#btnResetDraft').addEventListener('click', () => {
+    if (!confirm('清空当前表单？已保存的记录不受影响。')) return;
+    newDraft(draft ? draft.date : todayStr());
+  });
+  $('#btnCancelEdit').addEventListener('click', () => { newDraft(todayStr()); toast('已退出编辑'); });
+
+  /* 影像库 */
+  ['#mFrom', '#mTo', '#mType'].forEach(s => $(s).addEventListener('change', renderMedia));
+  $('#btnMediaReset').addEventListener('click', () => {
+    $('#mFrom').value = ''; $('#mTo').value = ''; $('#mType').value = ''; renderMedia();
+  });
+
+  /* 灯箱 */
+  document.addEventListener('click', e => {
+    const item = e.target.closest('.media-item'); if (!item) return;
+    const id = item.dataset.mid;
+    const u = mediaURL(id), m = mediaCache.get(id);
+    if (!u) return;
+    const isV = (m && m.type || '').startsWith('video');
+    $('#lbBody').innerHTML = isV
+      ? `<video src="${u}" controls autoplay style="max-width:92vw;max-height:82vh"></video>`
+      : `<img src="${u}" alt="">`;
+    $('#lbCap').textContent = item.dataset.cap || (m ? m.name : '');
+    $('#lightbox').classList.add('on');
+  });
+  $('#lbClose').addEventListener('click', closeLB);
+  $('#lightbox').addEventListener('click', e => { if (e.target.id === 'lightbox') closeLB(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLB(); });
+
+  /* 设置 */
+  $('#btnSaveProject').addEventListener('click', () => {
+    state.project = {
+      name: $('#pName').value.trim(), section: $('#pSection').value.trim(),
+      contractor: $('#pContractor').value.trim(), supervisor: $('#pSupervisor').value.trim(),
+      author: $('#pAuthor').value.trim(), role: $('#pRole').value.trim(),
+      phase: $('#pPhase').value.trim(), mileage: $('#pMileage').value.trim(),
+      targetDate: $('#pTarget').value
+    };
+    persist(); renderAll(); toast('项目信息已保存');
+  });
+  $('#btnAddTeam').addEventListener('click', () => {
+    const v = $('#newTeamName').value.trim();
+    if (!v) return;
+    if (state.teams.includes(v)) { toast('已存在'); return; }
+    state.teams.push(v); $('#newTeamName').value = '';
+    persist(); renderSettings(); refreshFilters(); ensureDatalists(); toast('已添加劳务队');
+  });
+  $('#teamTags').addEventListener('click', e => {
+    const b = e.target.closest('[data-team-del]'); if (!b) return;
+    state.teams.splice(+b.dataset.teamDel, 1);
+    persist(); renderSettings(); refreshFilters(); toast('已删除');
+  });
+  $('#tbMachineDict').addEventListener('input', e => {
+    const tr = e.target.closest('tr'); const k = e.target.dataset.md;
+    if (!tr || !k) return;
+    state.machineDict[+tr.dataset.i][k] = e.target.value;
+    markDirty(); ensureDatalists();
+  });
+  $('#tbMachineDict').addEventListener('click', e => {
+    const b = e.target.closest('[data-md-del]'); if (!b) return;
+    state.machineDict.splice(+b.dataset.mdDel, 1);
+    persist(); renderSettings(); ensureDatalists(); toast('已删除');
+  });
+  $('#btnAddMachineDict').addEventListener('click', () => {
+    state.machineDict.push({ name: '', model: '', owner: '自有' });
+    renderSettings();
+    const rows = $$('#tbMachineDict tr'); const last = rows[rows.length - 1];
+    if (last) { const inp = last.querySelector('input'); if (inp) inp.focus(); }
+  });
+  $('#btnSaveDict').addEventListener('click', () => {
+    const next = {};
+    $$('#dictEditor textarea').forEach(t => {
+      next[t.dataset.cat] = t.value.split(/[、,，\n]/).map(s => s.trim()).filter(Boolean);
+    });
+    state.dict = next; persist(); refreshFilters(); ensureDatalists(); toast('工序字典已保存');
+  });
+
+  /* 数据管理 */
+  $('#btnExportTop').addEventListener('click', exportJSON);
+  $('#btnExportJson').addEventListener('click', exportJSON);
+  $('#btnImportJson').addEventListener('click', () => $('#fileJson').click());
+
+  /* 合并导入：按日期去重，用于手机/电脑之间搬运数据 */
+  $('#btnImportMerge').addEventListener('click', () => $('#fileJsonMerge').click());
+  $('#fileJsonMerge').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const obj = JSON.parse(rd.result);
+        if (!obj.records || !Array.isArray(obj.records)) { toast('文件里没有 records 数据'); return; }
+        const inc = normalize({ records: obj.records }).records;
+        const dates = new Set(state.records.map(r => r.date));
+        let add = 0, skip = 0;
+        inc.forEach(r => {
+          if (dates.has(r.date)) { skip++; return; }
+          state.records.push(r); dates.add(r.date); add++;
+        });
+        state.records.sort((a, b) => b.date.localeCompare(a.date));
+        persist(); renderAll(); refreshFilters();
+        toast(`合并完成：新增 ${add} 天，跳过 ${skip} 天（日期已存在）`);
+      } catch (err) { toast('JSON 格式不正确'); }
+    };
+    rd.readAsText(f, 'utf-8');
+    e.target.value = '';
+  });
+  $('#fileJson').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const obj = JSON.parse(rd.result);
+        if (!obj.records || !Array.isArray(obj.records)) { toast('文件里没有 records 数据'); return; }
+        if (!confirm(`将导入 ${obj.records.length} 天记录，覆盖当前 ${state.records.length} 天数据。继续？`)) return;
+        state = normalize(obj);
+        persist(); renderAll(); ensureDatalists(); refreshFilters(); switchView('logs'); toast('导入完成');
+      } catch (err) { toast('JSON 格式不正确'); }
+    };
+    rd.readAsText(f, 'utf-8');
+    e.target.value = '';
+  });
+  $('#btnClearSeed').addEventListener('click', () => {
+    const n = state.records.filter(r => r.seed).length;
+    if (!n) { toast('没有示例数据'); return; }
+    if (!confirm(`删除 ${n} 条示例数据？`)) return;
+    state.records = state.records.filter(r => !r.seed);
+    persist(); renderAll(); toast('示例数据已删除');
+  });
+  $('#btnClearAll').addEventListener('click', async () => {
+    if (!confirm('清空全部记录、项目信息和影像？此操作不可恢复，建议先导出备份。')) return;
+    if (!confirm('再确认一次：真的要清空全部数据吗？')) return;
+    try { const all = await mediaAll(); for (const m of all) { try { await mediaDel(m.id); } catch (_) { } } } catch (e) { }
+    mediaCache.clear(); urlCache.clear();
+    try { localStorage.removeItem(LS_KEY); } catch (e) { }
+    state = defaultState();
+    persist(); renderAll(); newDraft(todayStr()); refreshFilters(); toast('已清空');
+  });
+}
+
+function closeLB() {
+  $('#lightbox').classList.remove('on');
+  $('#lbBody').innerHTML = '';
+}
+
+async function init() {
+  loadState();
+  ensureDatalists();
+  bindOnce();
+  bindCloud();
+  refreshFilters();
+  newDraft(todayStr());
+  updateBranding();
+  renderAll();
+  renderRows('teams');
+  loadMedia().then(() => { renderAll(); updateStoreInfo(); });
+  cloudBootstrap();
+  $('#saveState').textContent = '已保存';
+}
+function updateBranding() {
+  $('#brandProject').textContent = state.project.name || '未命名项目';
+  $('#tbSub').textContent = `${state.project.name || '未命名项目'}${state.project.phase ? ' · ' + state.project.phase : ''}　|　共 ${state.records.length} 天记录`;
+}
+init();
+</script>
+
+<script>
+/* 隐藏渲染平台注入的浮层（右下角“豆包 AI 生成”角标、评论层） */
+(function(){
+  function hidePlatformOverlay(){
+    try{
+      var list=document.querySelectorAll('iframe#miaoda-html-comment,iframe[src*="comment.doubao.link"]');
+      for(var i=0;i<list.length;i++){
+        if(list[i].style.getPropertyValue('display')!=='none') list[i].style.setProperty('display','none','important');
+      }
+      var extra=document.querySelectorAll('#ccm-global-overlay-container,.ccm-global-overlay,.ccm-watermark');
+      for(var j=0;j<extra.length;j++){ extra[j].style.setProperty('display','none','important'); }
+    }catch(e){}
+  }
+  hidePlatformOverlay();
+  setInterval(hidePlatformOverlay,700);
+  try{ new MutationObserver(hidePlatformOverlay).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+})();
+</script>
+</body>
+</html>
