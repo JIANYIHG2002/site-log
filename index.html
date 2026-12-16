@@ -2372,6 +2372,7 @@ function bindOnce() {
       targetDate: $('#pTarget').value
     };
     persist(); renderAll(); toast('项目信息已保存');
+    wbPushProject(true).then(ok => { if (ok) toast('项目信息已保存，并已同步到云端（手机端打开自动一致）'); });
   });
   $('#btnAddTeam').addEventListener('click', () => {
     const v = $('#newTeamName').value.trim();
@@ -2777,24 +2778,28 @@ function tdCloudPhotosHTML(d) {
 async function tdFetch(silent) {
   if (tdLoading) return;
   tdLoading = true; updateTdStatus('loading');
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) { } }, 15000);
   try {
     const base = String((typeof cloud !== 'undefined' && cloud.url) || CLOUD_DEFAULT_URL || '').replace(/\/$/, '');
     const key = (typeof cloud !== 'undefined' && cloud.key) || CLOUD_DEFAULT_KEY;
-    const r = await fetch(`${base}/rest/v1/team_daily?select=*&order=date.desc&limit=3000`, { headers: { 'apikey': key, 'Authorization': 'Bearer ' + key } });
-    if (!r.ok) { let t = ''; try { t = await r.text(); } catch (e) { } throw new Error('读取失败 ' + r.status + (t ? ' ' + t.slice(0, 60) : '')); }
+    const r = await fetch(`${base}/rest/v1/team_daily?select=*&order=date.desc&limit=3000`, { headers: { 'apikey': key, 'Authorization': 'Bearer ' + key }, signal: ctrl.signal });
+    if (!r.ok) { let t = ''; try { t = await r.text(); } catch (e) { } throw new Error('HTTP ' + r.status + (t ? ' ' + t.slice(0, 60) : '')); }
     const rows = await r.json();
-    state.teamDaily = (Array.isArray(rows) ? rows : []).map(tdNorm).filter(x => x.team && x.date);
+    state.teamDaily = (Array.isArray(rows) ? rows : []).map(tdNorm).filter(x => x.team && x.date && String(x.id || '').indexOf('wb_') !== 0);
     tdLastFetch = Date.now(); tdLastErr = ''; tdLoading = false;
     persist(true);
     renderTeams(); renderWall(); updateBranding();
     updateTdStatus('ok');
     if (!silent) toast(`已刷新：云端日报 ${state.teamDaily.length} 条`);
   } catch (err) {
-    tdLastErr = (err && err.message) || '网络异常'; tdLoading = false;
+    const raw = String((err && err.message) || '网络异常');
+    tdLastErr = /abort/i.test(raw) ? '连接超时，网络不通' : (/Failed to fetch|NetworkError|Load failed|fetch failed/i.test(raw) ? '连不上云端（当前网络可能拦截），请换网络' : raw);
+    tdLoading = false;
     updateTdStatus('err');
     console.warn('云端日报拉取失败', err);
-    if (!silent) toast('读取云端日报失败：' + tdLastErr.slice(0, 50));
-  } finally { tdLoading = false; }
+    if (!silent) toast('读取云端日报失败：' + tdLastErr.slice(0, 60));
+  } finally { clearTimeout(timer); tdLoading = false; }
 }
 function tdAutoRefresh() {
   if (tdLoading) return;
@@ -2810,6 +2815,61 @@ function updateTdStatus(kind) {
   else if (tdLastFetch) { el.textContent = `共 ${(state.teamDaily || []).length} 条日报 · 已更新 ${new Date(tdLastFetch).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`; el.classList.add('td-sync-ok'); }
   else if ((state.teamDaily || []).length) { el.textContent = `共 ${state.teamDaily.length} 条日报（本机缓存）`; }
   else { el.textContent = '点右侧「刷新云端日报」获取最新'; }
+}
+
+/* ===== 工作台项目信息云端同步（v3.1）：存在 team_daily 的 wb_project 行，电脑/手机打开自动一致 ===== */
+const WB_PROJ_ID = 'wb_project';
+const WB_PROJ_KEYS = ['name', 'section', 'contractor', 'supervisor', 'author', 'role', 'phase', 'mileage', 'targetDate'];
+let wbPushing = false, wbPushedJson = '';
+function wbNormProj(p) { const o = {}; WB_PROJ_KEYS.forEach(k => o[k] = String((p && p[k]) || '')); return o; }
+function wbProjJson() { return JSON.stringify(wbNormProj(state.project)); }
+function wbSeedJson() { return JSON.stringify(wbNormProj(SEED_STATE.project)); }
+function wbBase() { return { base: String((typeof cloud !== 'undefined' && cloud.url) || CLOUD_DEFAULT_URL || '').replace(/\/$/, ''), key: (typeof cloud !== 'undefined' && cloud.key) || CLOUD_DEFAULT_KEY }; }
+function wbLocalAt() { try { return +(localStorage.getItem('siteLog.projectSyncAt') || 0); } catch (e) { return 0; } }
+function wbSetLocalAt(t) { try { localStorage.setItem('siteLog.projectSyncAt', String(t || 0)); } catch (e) { } }
+async function wbPushProject(force) {
+  if (wbPushing) return false;
+  const j = wbProjJson();
+  if (!force && (j === wbPushedJson || j === wbSeedJson())) return false;
+  const { base, key } = wbBase(); if (!base || !key) return false;
+  wbPushing = true;
+  try {
+    const now = Date.now();
+    const body = { id: WB_PROJ_ID, company: '工作台设置', team: 'project', date: '2025-01-01', trades: [], machines: [], work: JSON.stringify({ project: JSON.parse(j), savedAt: now }), photos: [], other: '' };
+    const r = await fetch(`${base}/rest/v1/team_daily?on_conflict=id`, { method: 'POST', headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(body) });
+    if (r.ok) { wbPushedJson = j; wbSetLocalAt(now); return true; }
+    return false;
+  } catch (e) { console.warn('项目信息同步失败', e); return false; } finally { wbPushing = false; }
+}
+async function wbPullProject(silent) {
+  const { base, key } = wbBase(); if (!base || !key) return;
+  try {
+    const r = await fetch(`${base}/rest/v1/team_daily?id=eq.${WB_PROJ_ID}&select=work`, { headers: { apikey: key, Authorization: 'Bearer ' + key } });
+    if (!r.ok) return;
+    const rows = await r.json();
+    const row = Array.isArray(rows) && rows[0];
+    const localAt = wbLocalAt();
+    if (!row || !row.work) {
+      // 云端还没有项目信息：本机保存过真实项目（不是示例默认项目）就推上去，供手机端同步
+      if (wbProjJson() !== wbSeedJson()) wbPushProject(true);
+      return;
+    }
+    let d = null; try { d = JSON.parse(row.work); } catch (e) { return; }
+    const remoteAt = +(d && d.savedAt || 0);
+    if (d && d.project && remoteAt > localAt) {
+      const before = wbProjJson();
+      state.project = Object.assign({}, state.project, wbNormProj(d.project));
+      wbSetLocalAt(remoteAt); wbPushedJson = wbProjJson();
+      if (wbProjJson() !== before) {
+        persist(true);
+        if (typeof renderSettings === 'function') renderSettings();
+        renderAll(); updateBranding();
+        if (!silent) toast('已同步电脑端保存的项目信息');
+      }
+    } else if (wbProjJson() !== wbPushedJson && wbProjJson() !== wbSeedJson()) {
+      wbPushProject(true);
+    }
+  } catch (e) { /* 离线时忽略 */ }
 }
 
 /* 总览大屏：今日劳务队卡片 */
@@ -3225,6 +3285,7 @@ async function init() {
   cloudBootstrap();
   updateTdStatus();
   setTimeout(() => tdFetch(true), 300);
+  wbPullProject(true);
   $('#saveState').textContent = '已保存';
 }
 function updateBranding() {
