@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e1d2f">
-<title>劳务队周报填报</title>
+<title>劳务公司周报填报</title>
 <style>
 :root{
   --bg:#eef3f9; --panel:#fff; --line:#e2e8f0; --line-2:#eef2f7;
@@ -34,7 +34,7 @@ input,textarea,select,button{font-family:inherit;font-size:15px;color:inherit}
 }
 .hero .tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:1px;color:#8fb4d9;border:1px solid rgba(120,170,230,.3);border-radius:99px;padding:2px 10px;background:rgba(47,127,209,.14)}
 .hero h1{font-size:22px;font-weight:650;letter-spacing:.5px;color:#fff;margin:10px 0 4px}
-.hero p{font-size:12.5px;color:#8aa3bb;margin:0;line-height:1.6}
+.hero p{font-size:12.5px;color:#8aa3bb;margin:0;line-height:1.65}
 .hero p b{color:#bcd3e8;font-weight:500}
 
 .wrap{max-width:640px;margin:-26px auto 0;padding:0 14px}
@@ -48,15 +48,14 @@ input,textarea,select,button{font-family:inherit;font-size:15px;color:inherit}
 .field:last-child{margin-bottom:0}
 .field label{font-size:12px;color:var(--muted);font-weight:500}
 .field label em{font-style:normal;color:var(--bad)}
-input[type=text],input[type=number],input[type=date],textarea{
+input[type=text],input[type=number],input[type=date],textarea,select{
   width:100%;border:1px solid #d6dfea;border-radius:var(--r-sm);background:#fbfdff;
   padding:10px 11px;font-size:15px;outline:none;transition:.15s;
 }
-input:focus,textarea:focus{border-color:var(--brand-2);background:#fff;box-shadow:0 0 0 3px rgba(47,127,209,.14)}
+input:focus,textarea:focus,select:focus{border-color:var(--brand-2);background:#fff;box-shadow:0 0 0 3px rgba(47,127,209,.14)}
 input::placeholder,textarea::placeholder{color:#a7b4c1;font-size:13px}
 textarea{resize:vertical;line-height:1.55}
 
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .week-box{
   display:flex;align-items:center;gap:10px;background:var(--brand-soft);border:1px solid #cfe1f5;
   border-radius:var(--r-sm);padding:9px 12px;margin-top:2px;
@@ -66,28 +65,59 @@ textarea{resize:vertical;line-height:1.55}
 .week-box span{display:block;font-size:11px;color:#5a7a9c}
 
 /* 每日卡片 */
-.days{display:flex;flex-direction:column;gap:10px}
+.days{display:flex;flex-direction:column;gap:11px}
 .day{
-  border:1px solid var(--line);border-radius:11px;background:#fff;padding:10px 11px 11px;transition:.15s;
+  border:1px solid var(--line);border-radius:11px;background:#fff;padding:11px 11px 12px;transition:.15s;
 }
 .day.has{border-color:#bcd6f0;background:linear-gradient(180deg,#f8fbff,#fff)}
-.day.is-rest{background:#fcfcfd}
-.day-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.day-head{display:flex;align-items:center;gap:7px;margin-bottom:9px;flex-wrap:wrap}
 .day-head b{font-size:13.5px;color:#173f6e;letter-spacing:.3px}
 .day-head .d-date{font-size:11.5px;color:var(--muted-2);font-variant-numeric:tabular-nums}
+.day-head .today-tag{font-size:10px;background:var(--accent);color:#fff;border-radius:4px;padding:1px 5px}
 .day-head .spacer{flex:1}
 .day-head .copy{
   border:1px solid #d6dfea;background:#fff;color:var(--brand);font-size:11.5px;border-radius:99px;
-  padding:3px 9px;cursor:pointer;
+  padding:3px 9px;cursor:pointer;white-space:nowrap;
 }
 .day-head .copy:active{background:var(--brand-soft)}
-.day-head .today-tag{font-size:10px;background:var(--accent);color:#fff;border-radius:4px;padding:1px 5px}
-.day-row{display:grid;grid-template-columns:84px 1fr;gap:8px}
-.inline{display:flex;flex-direction:column;gap:3px}
-.inline span{font-size:11px;color:var(--muted-2)}
-.inline input{padding:8px 9px;font-size:14px}
-.day .work-line{margin-top:8px}
-.day .work-line input{padding:8px 10px;font-size:14px}
+
+.sub{margin-top:10px}
+.sub-t{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:5px}
+.sub-t .sum{margin-left:auto;font-weight:500;color:var(--brand);font-size:11px;font-variant-numeric:tabular-nums}
+.rowline{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.rowline input{min-width:0;padding:8px 9px;font-size:14px}
+.rowline select{padding:8px 4px;font-size:13px;flex:0 0 56px;width:56px}
+.rowline .f-trade{flex:1 1 46%}
+.rowline .f-cnt{flex:0 0 74px;width:74px;text-align:center}
+.rowline .f-mname{flex:1 1 38%}
+.rowline .f-mmodel{flex:1 1 30%}
+.rowline .f-mcount{flex:0 0 58px;width:58px;text-align:center}
+.rowdel{
+  flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:1px solid #e6d3d1;background:#fff5f4;color:var(--bad);
+  font-size:15px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;
+}
+.addrow{
+  width:100%;border:1px dashed #bcd0e6;background:#f7fbff;color:var(--brand);font-size:12.5px;
+  border-radius:8px;padding:6px 0;cursor:pointer;margin-top:2px;
+}
+.addrow:active{background:var(--brand-soft)}
+.work-line input{padding:8px 10px;font-size:14px}
+
+/* 照片留底 */
+.photos{display:flex;flex-wrap:wrap;gap:7px}
+.ph{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#f1f5f9;flex:0 0 64px}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .ph-x{
+  position:absolute;right:2px;top:2px;width:19px;height:19px;border-radius:50%;border:0;
+  background:rgba(16,32,48,.72);color:#fff;font-size:12px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;
+}
+.ph-add{
+  flex:0 0 64px;width:64px;height:64px;border-radius:8px;border:1px dashed #bcd0e6;background:#f7fbff;color:var(--brand);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10.5px;cursor:pointer;padding:0;line-height:1.3;
+}
+.ph-add i{font-style:normal;font-size:19px;line-height:1}
+.ph-add:active{background:var(--brand-soft)}
+.ph-hint{font-size:11px;color:var(--muted-2);margin-top:6px;line-height:1.55}
 
 /* 底部固定条 */
 .actionbar{
@@ -109,7 +139,6 @@ textarea{resize:vertical;line-height:1.55}
   box-shadow:0 6px 16px -8px rgba(47,127,209,.9);font-weight:600;
 }
 .btn-ok{flex:1;background:linear-gradient(145deg,#22b080,#12855d);color:#fff;border-color:transparent;box-shadow:0 6px 16px -8px rgba(26,155,112,.9);font-weight:600}
-.btn-block{width:100%}
 
 /* 结果区 */
 .result{display:none;border-color:#bfe3d3;background:linear-gradient(180deg,#f4fcf8,#fff)}
@@ -117,8 +146,10 @@ textarea{resize:vertical;line-height:1.55}
 .result .ok-line{display:flex;align-items:center;gap:8px;font-size:13px;color:#0e6b4b;font-weight:600;margin-bottom:9px}
 .result .ok-line i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#1a9b70;color:#fff;display:grid;place-items:center;font-size:12px}
 .result textarea{font-size:13px;background:#fff;color:#1d3448;line-height:1.7}
-.res-sum{font-size:12px;color:#3d6b58;margin:8px 0 10px;display:flex;gap:6px 14px;flex-wrap:wrap}
+.res-sum{font-size:12px;color:#3d6b58;margin:8px 0 4px;display:flex;gap:6px 14px;flex-wrap:wrap}
 .res-sum b{color:#0e6b4b;font-variant-numeric:tabular-nums}
+.res-note{font-size:11.5px;color:#8a6a2a;background:#fff8ea;border:1px solid #f1e0bd;border-radius:8px;padding:7px 9px;margin-top:9px;line-height:1.6;display:none}
+.res-note.on{display:block}
 .res-acts{display:flex;gap:8px;margin-top:10px}
 .res-acts .btn{flex:1}
 
@@ -142,22 +173,27 @@ iframe[src*="comment.doubao.link"],
 <body>
 
 <header class="hero">
-  <span class="tag">劳务队周报 · 每周一填</span>
-  <h1>劳务队周报填报</h1>
-  <p>填好本周 <b>每日人数、机械、完成工作量</b> → 点底部按钮 <b>生成周报文字</b> → 复制后<b>微信发给技术员</b>即可。不用注册、不用登录。</p>
+  <span class="tag">劳务公司周报 · 每周一填</span>
+  <h1>劳务公司周报填报</h1>
+  <p>先填 <b>劳务公司</b>，再填下面的 <b>队伍</b>（如路基队伍、挡墙队伍）；每天填 <b>各工种人数、机械及型号、完成工作量</b>，并 <b>拍照留底</b> → 点底部按钮生成周报文字 → 复制后<b>连同照片一起微信发给技术员</b>。不用注册、不用登录。</p>
 </header>
 
 <div class="wrap">
 
   <div class="card">
-    <h3 class="ct"><span>① 队伍与周次</span><span class="ct-r">选周一开始的那一天</span></h3>
+    <h3 class="ct"><span>① 劳务公司与队伍</span><span class="ct-r">先公司、后队伍</span></h3>
+    <div class="field">
+      <label>劳务公司名称 <em>*</em></label>
+      <input type="text" id="companyName" placeholder="例如：甘肃XX劳务有限公司" autocomplete="off">
+    </div>
     <div class="field">
       <label>队伍名称 <em>*</em></label>
-      <input type="text" id="teamName" list="teamList" placeholder="例如：桥梁一队" autocomplete="off">
+      <input type="text" id="teamName" list="teamList" placeholder="例如：路基队伍 / 挡墙队伍" autocomplete="off">
       <datalist id="teamList">
-        <option value="桥梁一队"></option><option value="桥梁二队"></option><option value="桩基队"></option>
-        <option value="路基一队"></option><option value="路基二队"></option><option value="涵洞班"></option>
-        <option value="路面一队"></option><option value="综合班"></option>
+        <option value="路基队伍"></option><option value="挡墙队伍"></option><option value="桥梁队伍"></option>
+        <option value="桩基队伍"></option><option value="涵洞队伍"></option><option value="路面队伍"></option>
+        <option value="钢筋班"></option><option value="模板班"></option><option value="混凝土班"></option>
+        <option value="综合队伍"></option>
       </datalist>
     </div>
     <div class="field">
@@ -174,12 +210,12 @@ iframe[src*="comment.doubao.link"],
   </div>
 
   <div class="card">
-    <h3 class="ct"><span>② 每天干了什么</span><span class="ct-r">只填有施工的日子就行</span></h3>
+    <h3 class="ct"><span>② 每天干了什么</span><span class="ct-r">只填有施工的日子</span></h3>
     <div class="days" id="days"></div>
   </div>
 
   <div class="card">
-    <h3 class="ct"><span>③ 其他备注</span><span class="ct-r">选填</span></h3>
+    <h3 class="ct"><span>③ 本周其他备注</span><span class="ct-r">选填</span></h3>
     <div class="field">
       <textarea id="other" rows="3" placeholder="例如：材料不到位停工半天、雨雪天气、需协调事项等，没有可不填"></textarea>
     </div>
@@ -187,30 +223,53 @@ iframe[src*="comment.doubao.link"],
 
   <div class="card result" id="resultCard">
     <div class="ok-line"><i>✓</i><span>周报文字已生成，复制后发微信</span></div>
-    <textarea id="resultText" rows="12" readonly></textarea>
+    <textarea id="resultText" rows="14" readonly></textarea>
     <div class="res-sum" id="resSum"></div>
+    <div class="res-note" id="resPhotoNote"></div>
     <div class="res-acts">
       <button class="btn btn-ok" id="btnCopy">复制周报文字</button>
       <button class="btn btn-ghost" id="btnRegen">改了内容？重新生成</button>
     </div>
-    <div style="font-size:11px;color:var(--muted-2);margin-top:9px;line-height:1.6">复制后打开微信 → 找到技术员聊天 → 长按输入框粘贴 → 发送。请不要改动开头的「【劳务队周报】」和结尾的「【/劳务队周报】」。</div>
+    <div style="font-size:11px;color:var(--muted-2);margin-top:9px;line-height:1.6">复制后打开微信 → 找到技术员聊天 → 长按输入框粘贴 → 发送（有照片的记得把照片也一并发过去）。请不要改动开头的「【劳务队周报】」和结尾的「【/劳务队周报】」。</div>
   </div>
 
-  <div class="foot-hint">本页只在本机填写和生成文字，不上传任何数据。<br>每周日或周一填一次，同一周改了就重新复制发一次即可。</div>
+  <div class="foot-hint">本页文字和照片只保存在这台手机上，不上传任何服务器。<br>每周日或周一填一次，同一周改了重新复制发一次即可。</div>
 </div>
+
+<datalist id="tradeList">
+  <option value="钢筋工"></option><option value="模板工"></option><option value="混凝土工"></option>
+  <option value="普工"></option><option value="架子工"></option><option value="砌筑工"></option>
+  <option value="抹灰工"></option><option value="防水工"></option><option value="电工"></option>
+  <option value="焊工"></option><option value="机械操作手"></option><option value="司机"></option>
+  <option value="测量工"></option><option value="杂工"></option>
+</datalist>
+<datalist id="machineList">
+  <option value="挖掘机"></option><option value="装载机"></option><option value="推土机"></option>
+  <option value="压路机"></option><option value="平地机"></option><option value="摊铺机"></option>
+  <option value="旋挖钻机"></option><option value="冲击钻机"></option><option value="打桩机"></option>
+  <option value="汽车吊"></option><option value="塔吊"></option><option value="龙门吊"></option>
+  <option value="混凝土泵车"></option><option value="混凝土罐车"></option><option value="自卸车"></option>
+  <option value="洒水车"></option><option value="空压机"></option><option value="发电机"></option>
+  <option value="钢筋切断机"></option><option value="钢筋弯曲机"></option><option value="电焊机"></option>
+  <option value="拌合站"></option><option value="架桥机"></option>
+</datalist>
 
 <div class="actionbar">
   <button class="btn btn-ghost" id="btnClear">清空</button>
   <button class="btn btn-primary" id="btnGen">生成周报文字</button>
 </div>
 <div class="toast" id="toast"></div>
+<input type="file" id="photoInput" accept="image/*" multiple hidden>
 
 <script>
-/* ================= 劳务队周报填报页 =================
-   纯本地运行：填表 → 生成一段固定格式的周报文字 → 微信发送
-   工作台「劳务队周报」里粘贴这段文字即可自动解析汇总
-   ===================================================== */
-const LS = 'teamWeekly.v1';
+/* ================= 劳务公司周报填报页（v2） =================
+   纯本地运行：公司 → 队伍 → 每天（工种人数 / 机械含型号 / 工作量 / 照片留底）
+   → 生成一段固定格式的周报文字 → 微信发送（照片一并发送）
+   工作台「劳务队周报」里整段粘贴即可自动解析、按日期归纳
+   ============================================================ */
+const LS = 'teamWeekly.v2';
+const PH_DB = 'teamWeeklyPhotos';
+const PH_STORE = 'photos';
 const WD = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
 
 function $(s, r = document) { return r.querySelector(s); }
@@ -219,55 +278,88 @@ function fmtD(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d
 function parseD(s) { const d = new Date(s + 'T00:00:00'); return isNaN(d) ? null : d; }
 function mondayOf(d) {
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const off = (x.getDay() + 6) % 7; // 周一=0 … 周日=6
+  const off = (x.getDay() + 6) % 7;
   x.setDate(x.getDate() - off);
   return x;
 }
-function addDays(s, n) {
-  const d = parseD(s); if (!d) return s;
-  d.setDate(d.getDate() + n);
-  return fmtD(d);
-}
+function addDays(s, n) { const d = parseD(s); if (!d) return s; d.setDate(d.getDate() + n); return fmtD(d); }
 function todayStr() { return fmtD(new Date()); }
-
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function cleanInline(s) { return String(s || '').replace(/[\r\n]+/g, ' ').replace(/[｜|]/g, '／').replace(/\s+/g, ' ').trim(); }
+function uid() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 let toastT = null;
-function toast(msg) {
-  const el = $('#toast'); el.textContent = msg; el.classList.add('on');
-  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2200);
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2400); }
+
+/* ---------- 照片本地留底（IndexedDB） ---------- */
+let PDB = null;
+function pdb() {
+  return new Promise((res, rej) => {
+    if (PDB) return res(PDB);
+    const req = indexedDB.open(PH_DB, 1);
+    req.onupgradeneeded = () => { const db = req.result; if (!db.objectStoreNames.contains(PH_STORE)) db.createObjectStore(PH_STORE, { keyPath: 'id' }); };
+    req.onsuccess = () => { PDB = req.result; res(PDB); };
+    req.onerror = () => rej(req.error);
+  });
+}
+async function phPut(rec) { const db = await pdb(); return new Promise((res, rej) => { const t = db.transaction(PH_STORE, 'readwrite'); t.objectStore(PH_STORE).put(rec); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function phDel(id) { const db = await pdb(); return new Promise((res, rej) => { const t = db.transaction(PH_STORE, 'readwrite'); t.objectStore(PH_STORE).delete(id); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function phAll() { const db = await pdb(); return new Promise((res, rej) => { const r = db.transaction(PH_STORE, 'readonly').objectStore(PH_STORE).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); }); }
+async function phDelWeek(ws) {
+  try { const all = await phAll(); for (const p of all) { if (p.weekStart === ws) await phDel(p.id); } } catch (e) { }
 }
 
-const emptyDay = () => ({ count: '', machine: '', work: '' });
-let form = { team: '', weekStart: fmtD(mondayOf(new Date())), days: [0, 1, 2, 3, 4, 5, 6].map(emptyDay), other: '' };
+/* ---------- 表单状态 ---------- */
+const emptyTrade = () => ({ trade: '', count: '' });
+const emptyMachine = () => ({ name: '', model: '', count: '', unit: '台' });
+const emptyDay = () => ({ trades: [emptyTrade()], machines: [emptyMachine()], work: '', photos: [] });
+let form = { company: '', team: '', weekStart: fmtD(mondayOf(new Date())), days: [0, 1, 2, 3, 4, 5, 6].map(emptyDay), other: '' };
+let pendingDay = -1;
 
 function saveDraft() {
-  try { localStorage.setItem(LS, JSON.stringify(form)); } catch (e) { }
+  try {
+    const copy = JSON.parse(JSON.stringify({ company: form.company, team: form.team, weekStart: form.weekStart, other: form.other, days: form.days.map(d => ({ trades: d.trades, machines: d.machines, work: d.work })) }));
+    localStorage.setItem(LS, JSON.stringify(copy));
+  } catch (e) { }
 }
 function loadDraft() {
   try {
-    const raw = localStorage.getItem(LS);
-    if (!raw) return;
-    const o = JSON.parse(raw);
-    if (!o || typeof o !== 'object') return;
+    const raw = localStorage.getItem(LS); if (!raw) return;
+    const o = JSON.parse(raw); if (!o || typeof o !== 'object') return;
+    if (typeof o.company === 'string') form.company = o.company;
     if (typeof o.team === 'string') form.team = o.team;
-    if (o.weekStart && parseD(o.weekStart)) form.weekStart = o.weekStart;
-    if (Array.isArray(o.days) && o.days.length === 7) {
-      form.days = o.days.map(d => ({ count: d && d.count != null ? String(d.count) : '', machine: d && d.machine ? String(d.machine) : '', work: d && d.work ? String(d.work) : '' }));
-    }
     if (typeof o.other === 'string') form.other = o.other;
+    if (o.weekStart && parseD(o.weekStart)) form.weekStart = fmtD(mondayOf(parseD(o.weekStart)));
+    if (Array.isArray(o.days) && o.days.length === 7) {
+      form.days = o.days.map(d => {
+        d = d || {};
+        const trades = Array.isArray(d.trades) && d.trades.length ? d.trades.map(t => ({ trade: String(t && t.trade || ''), count: String(t && t.count != null ? t.count : '') })) : [emptyTrade()];
+        const machines = Array.isArray(d.machines) && d.machines.length ? d.machines.map(m => ({ name: String(m && m.name || ''), model: String(m && m.model || ''), count: String(m && m.count != null ? m.count : ''), unit: String(m && m.unit || '台') })) : [emptyMachine()];
+        return { trades, machines, work: String(d.work || ''), photos: [] };
+      });
+    }
   } catch (e) { }
 }
 
-function dayHas(d) { return String(d.count).trim() !== '' || d.machine.trim() !== '' || d.work.trim() !== ''; }
+function dayCount(d) {
+  let s = 0, any = false;
+  (d.trades || []).forEach(t => { if (cleanInline(t.trade) && String(t.count).trim() !== '') { s += Number(t.count) || 0; any = true; } });
+  return any ? s : null;
+}
+function dayHas(d) {
+  const t = (d.trades || []).some(x => cleanInline(x.trade) && String(x.count).trim() !== '');
+  const m = (d.machines || []).some(x => cleanInline(x.name));
+  return t || m || !!cleanInline(d.work) || (d.photos || []).length > 0;
+}
 
 function renderWeekBox() {
   const end = addDays(form.weekStart, 6);
   const ws = parseD(form.weekStart);
   $('#weekRangeTxt').textContent = `${form.weekStart} 周一 ~ ${end} 周日`;
-  const now = new Date(); const curMon = fmtD(mondayOf(now));
+  const curMon = fmtD(mondayOf(new Date()));
   let hint = '周一 至 周日，共 7 天';
   if (form.weekStart === curMon) hint = '本周 · 周一 至 周日，共 7 天';
   else if (ws) {
-    const diff = Math.round((ws - mondayOf(now)) / 86400000);
+    const diff = Math.round((ws - mondayOf(new Date())) / 86400000);
     if (diff === -7) hint = '上周 · 周一 至 周日，共 7 天';
     else if (diff > 0) hint = `${diff / 7} 周后 · 周一 至 周日，共 7 天`;
     else hint = `${-diff / 7} 周前 · 周一 至 周日，共 7 天`;
@@ -281,148 +373,273 @@ function renderDays() {
   box.innerHTML = form.days.map((d, i) => {
     const date = addDays(form.weekStart, i);
     const has = dayHas(d);
+    const cnt = dayCount(d);
+    const tradeRows = d.trades.map((t, j) => `<div class="rowline">
+        <input class="f-trade" type="text" list="tradeList" data-i="${i}" data-k="trade" data-j="${j}" value="${esc(t.trade)}" placeholder="工种（如 钢筋工）">
+        <input class="f-cnt" type="number" min="0" step="1" inputmode="numeric" data-i="${i}" data-k="tcount" data-j="${j}" value="${esc(t.count)}" placeholder="人数">
+        <button type="button" class="rowdel" data-del="trade" data-i="${i}" data-j="${j}" title="删除该工种">×</button>
+      </div>`).join('');
+    const macRows = d.machines.map((m, j) => `<div class="rowline">
+        <input class="f-mname" type="text" list="machineList" data-i="${i}" data-k="mname" data-j="${j}" value="${esc(m.name)}" placeholder="名称">
+        <input class="f-mmodel" type="text" data-i="${i}" data-k="mmodel" data-j="${j}" value="${esc(m.model)}" placeholder="型号">
+        <input class="f-mcount" type="number" min="0" step="1" inputmode="numeric" data-i="${i}" data-k="mcount" data-j="${j}" value="${esc(m.count)}" placeholder="数量">
+        <select data-i="${i}" data-k="munit" data-j="${j}" title="单位">${['台', '辆', '套', '组', '部'].map(u => `<option${u === (m.unit || '台') ? ' selected' : ''}>${u}</option>`).join('')}</select>
+        <button type="button" class="rowdel" data-del="machine" data-i="${i}" data-j="${j}" title="删除该机械">×</button>
+      </div>`).join('');
+    const phs = (d.photos || []).map(p => `<div class="ph"><img src="${p.url}" alt=""><button type="button" class="ph-x" data-del-photo="${p.id}" data-i="${i}" title="删除照片">×</button></div>`).join('');
     return `<div class="day${has ? ' has' : ''}" data-i="${i}">
       <div class="day-head">
-        <b>${WD[i]}</b><span class="d-date">${date.slice(5)}${date === today ? ' · 今天' : ''}</span>
+        <b>${WD[i]}</b><span class="d-date">${date.slice(5)}</span>
         ${date === today ? '<span class="today-tag">今天</span>' : ''}
         <span class="spacer"></span>
         ${i > 0 ? `<button type="button" class="copy" data-copy="${i}">套用前一日</button>` : ''}
       </div>
-      <div class="day-row">
-        <div class="inline"><span>人数（人）</span><input type="number" min="0" step="1" inputmode="numeric" data-i="${i}" data-k="count" value="${esc(d.count)}" placeholder="人数"></div>
-        <div class="inline"><span>机械（台/辆）</span><input type="text" data-i="${i}" data-k="machine" value="${esc(d.machine)}" placeholder="如：挖机2台、罐车3台"></div>
+
+      <div class="sub">
+        <div class="sub-t"><span>人数（按工种）</span><span class="sum">${cnt != null ? '合计 ' + cnt + ' 人' : ''}</span></div>
+        ${tradeRows}
+        <button type="button" class="addrow" data-add="trade" data-i="${i}">＋ 添加工种</button>
       </div>
-      <div class="work-line inline"><span>完成工作量</span><input type="text" data-i="${i}" data-k="work" value="${esc(d.work)}" placeholder="如：3#墩柱钢筋绑扎完成 / 承台浇筑120m³"></div>
+
+      <div class="sub">
+        <div class="sub-t"><span>机械（名称 · 型号 · 数量）</span></div>
+        ${macRows}
+        <button type="button" class="addrow" data-add="machine" data-i="${i}">＋ 添加机械</button>
+      </div>
+
+      <div class="sub">
+        <div class="sub-t"><span>完成工作量</span></div>
+        <div class="work-line"><input type="text" data-i="${i}" data-k="work" value="${esc(d.work)}" placeholder="如：3#墩柱钢筋绑扎完成 / 挡墙浇筑 120m³"></div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-t"><span>照片留底</span><span class="sum">${(d.photos || []).length ? '已选 ' + d.photos.length + ' 张' : ''}</span></div>
+        <div class="photos">${phs}<button type="button" class="ph-add" data-pick-photo="${i}"><i>＋</i><span>拍照/选照片</span></button></div>
+        <div class="ph-hint">照片保存在本机留底；生成周报后请把照片一并微信发给技术员。</div>
+      </div>
     </div>`;
   }).join('');
 }
 
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-
-function cleanInline(s) {
-  return String(s || '').replace(/[\r\n]+/g, ' ').replace(/[｜|]/g, '／').replace(/\s+/g, ' ').trim();
+function refreshDay(i) {
+  const row = $('#days').querySelector(`.day[data-i="${i}"]`);
+  if (!row) return;
+  const d = form.days[i];
+  row.classList.toggle('has', dayHas(d));
+  const cnt = dayCount(d);
+  const sum = row.querySelector('.sub-t .sum');
+  if (sum) sum.textContent = cnt != null ? '合计 ' + cnt + ' 人' : '';
 }
 
 /* 生成周报文字（固定格式，工作台按此解析） */
 function buildReportText() {
-  const team = cleanInline(form.team);
+  const company = cleanInline(form.company), team = cleanInline(form.team);
   const ws = form.weekStart, we = addDays(ws, 6);
-  const lines = ['【劳务队周报】', '队伍：' + team, '周次：' + ws + ' ~ ' + we];
+  const lines = ['【劳务队周报】', '公司：' + company, '队伍：' + team, '周次：' + ws + ' ~ ' + we];
   form.days.forEach((d, i) => {
     const date = addDays(ws, i);
     const parts = [];
-    const c = String(d.count).trim();
-    if (c !== '') parts.push('人数:' + c);
-    const m = cleanInline(d.machine); if (m) parts.push('机械:' + m);
+    const trades = (d.trades || []).filter(t => cleanInline(t.trade) && String(t.count).trim() !== '').map(t => `${cleanInline(t.trade)}${String(t.count).trim()}人`);
+    if (trades.length) parts.push('人数:' + trades.join('、'));
+    const macs = (d.machines || []).filter(m => cleanInline(m.name)).map(m => {
+      const nm = cleanInline(m.name), md = cleanInline(m.model), c = String(m.count).trim() || '1', u = m.unit || '台';
+      return [nm, md, c + u].filter(Boolean).join(' ');
+    });
+    if (macs.length) parts.push('机械:' + macs.join('、'));
     const w = cleanInline(d.work); if (w) parts.push('工作量:' + w);
+    if ((d.photos || []).length) parts.push('照片:' + d.photos.length + '张');
     if (parts.length) lines.push(date + ' ' + WD[i] + '｜' + parts.join('｜'));
   });
-  const o = cleanInline(form.other);
-  if (o) lines.push('其他：' + o);
+  const o = cleanInline(form.other); if (o) lines.push('其他：' + o);
   lines.push('【/劳务队周报】');
   return lines.join('\n');
 }
 
 function calcSummary() {
-  let total = 0, days = 0, peak = 0;
+  let total = 0, days = 0, peak = 0, macs = 0, photos = 0;
   form.days.forEach(d => {
-    const c = Number(d.count);
-    if (String(d.count).trim() !== '' && !isNaN(c)) { total += c; if (c > peak) peak = c; }
+    const c = dayCount(d);
+    if (c != null) { total += c; if (c > peak) peak = c; }
     if (dayHas(d)) days++;
+    (d.machines || []).forEach(m => { if (cleanInline(m.name)) macs += Number(m.count) || 1; });
+    photos += (d.photos || []).length;
   });
-  return { total, days, peak, avg: days ? total / days : 0 };
+  return { total, days, peak, macs, photos, avg: days ? total / days : 0 };
 }
 
 function generate() {
+  form.company = $('#companyName').value.trim();
   form.team = $('#teamName').value.trim();
   form.other = $('#other').value;
-  if (!form.team) { toast('先填写队伍名称'); $('#teamName').focus(); return; }
-  let bad = false;
-  form.days.forEach((d, i) => {
-    if (String(d.count).trim() !== '' && (!/^\d+(\.\d+)?$/.test(String(d.count).trim()))) { bad = true; }
-  });
-  if (bad) { toast('人数只能填数字'); return; }
+  if (!form.company) { toast('先填写劳务公司名称'); $('#companyName').focus(); return; }
+  if (!form.team) { toast('再填写队伍名称（如 路基队伍）'); $('#teamName').focus(); return; }
+  for (let i = 0; i < 7; i++) {
+    const d = form.days[i];
+    for (const t of d.trades) {
+      if (String(t.count).trim() !== '' && !cleanInline(t.trade)) { toast(`${WD[i]}有人数但没填工种名称`); return; }
+      if (cleanInline(t.trade) && String(t.count).trim() === '') { toast(`${WD[i]}的「${cleanInline(t.trade)}」还没填人数`); return; }
+      if (String(t.count).trim() !== '' && !/^\d+(\.\d+)?$/.test(String(t.count).trim())) { toast(`${WD[i]}人数只能填数字`); return; }
+    }
+    for (const m of d.machines) {
+      if (cleanInline(m.name) && String(m.count).trim() !== '' && !/^\d+(\.\d+)?$/.test(String(m.count).trim())) { toast(`${WD[i]}机械数量只能填数字`); return; }
+      if (cleanInline(m.name) && String(m.count).trim() === '') m.count = '1';
+    }
+  }
   const filled = form.days.filter(dayHas).length;
-  if (!filled) { toast('至少填一天的人数 / 机械 / 工作量'); return; }
+  if (!filled) { toast('至少填一天：工种人数 / 机械 / 工作量 / 照片'); return; }
   saveDraft();
-  const text = buildReportText();
-  $('#resultText').value = text;
+  $('#resultText').value = buildReportText();
   const s = calcSummary();
-  const avg = s.avg ? (Math.round(s.avg * 10) / 10) : 0;
-  $('#resSum').innerHTML = `<span>合计人·天 <b>${s.total}</b></span><span>日均 <b>${avg}</b> 人</span><span>峰值 <b>${s.peak}</b> 人</span><span>填报 <b>${s.days}</b> 天</span>`;
+  $('#resSum').innerHTML = `<span>合计人·天 <b>${s.total}</b></span><span>日均 <b>${s.avg ? (Math.round(s.avg * 10) / 10) : 0}</b> 人</span><span>峰值 <b>${s.peak}</b> 人</span><span>机械 <b>${s.macs}</b> 台</span><span>照片 <b>${s.photos}</b> 张</span>`;
+  const note = $('#resPhotoNote');
+  if (s.photos > 0) { note.textContent = `本周已选照片 ${s.photos} 张：复制文字发微信后，请把照片也一并发给技术员（本页已在本机留底）。`; note.classList.add('on'); }
+  else note.classList.remove('on');
   $('#resultCard').classList.add('on');
   setTimeout(() => { $('#resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
   toast('已生成，点下面按钮复制');
 }
 
 async function copyResult() {
-  const ta = $('#resultText');
-  const txt = ta.value;
+  const ta = $('#resultText'); const txt = ta.value;
   if (!txt) { toast('先点「生成周报文字」'); return; }
   let ok = false;
-  try {
-    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(txt); ok = true; }
-  } catch (e) { }
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(txt); ok = true; } } catch (e) { }
   if (!ok) {
     try { ta.removeAttribute('readonly'); ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length); ok = document.execCommand('copy'); ta.setAttribute('readonly', 'readonly'); } catch (e) { }
   }
   toast(ok ? '已复制，去微信粘贴发送' : '复制失败，请长按文本框全选复制');
 }
 
-function init() {
+async function loadPhotosForWeek() {
+  try {
+    const all = await phAll();
+    form.days.forEach(d => { d.photos = []; });
+    all.filter(p => p.weekStart === form.weekStart).forEach(p => {
+      const di = +p.dayIndex;
+      if (di >= 0 && di < 7 && p.blob) form.days[di].photos.push({ id: p.id, name: p.name || '', type: p.type || '', url: URL.createObjectURL(p.blob) });
+    });
+  } catch (e) { console.warn('照片留底读取失败', e); }
+}
+
+async function init() {
   loadDraft();
-  // 打开页面时若上次草稿不是本周，且没有草稿内容，则默认本周
+  $('#companyName').value = form.company;
   $('#teamName').value = form.team;
   $('#other').value = form.other;
   $('#weekStart').value = form.weekStart;
   renderWeekBox();
+  await loadPhotosForWeek();
   renderDays();
 
+  $('#companyName').addEventListener('input', e => { form.company = e.target.value; saveDraft(); });
   $('#teamName').addEventListener('input', e => { form.team = e.target.value; saveDraft(); });
   $('#other').addEventListener('input', e => { form.other = e.target.value; saveDraft(); });
-  $('#weekStart').addEventListener('change', e => {
+  $('#weekStart').addEventListener('change', async e => {
     const d = parseD(e.target.value);
     if (!d) { e.target.value = form.weekStart; return; }
     form.weekStart = fmtD(mondayOf(d));
     e.target.value = form.weekStart;
-    renderWeekBox(); renderDays(); saveDraft();
+    renderWeekBox();
+    await loadPhotosForWeek();
+    renderDays(); saveDraft();
     $('#resultCard').classList.remove('on');
   });
 
-  $('#days').addEventListener('input', e => {
+  const days = $('#days');
+  days.addEventListener('input', e => {
     const t = e.target; if (!t.dataset || t.dataset.k == null) return;
-    const i = +t.dataset.i, k = t.dataset.k;
-    const row = t.closest('.day');
+    const i = +t.dataset.i, k = t.dataset.k, j = +(t.dataset.j || 0);
     let v = t.value;
-    if (k === 'count') { v = v.replace(/[^\d.]/g, ''); if (v !== t.value) t.value = v; }
-    form.days[i][k] = v;
-    if (row) row.classList.toggle('has', dayHas(form.days[i]));
-    saveDraft();
+    if (k === 'tcount' || k === 'mcount') { v = v.replace(/[^\d.]/g, ''); if (v !== t.value) t.value = v; }
+    if (k === 'trade') form.days[i].trades[j].trade = v;
+    else if (k === 'tcount') form.days[i].trades[j].count = v;
+    else if (k === 'mname') form.days[i].machines[j].name = v;
+    else if (k === 'mmodel') form.days[i].machines[j].model = v;
+    else if (k === 'mcount') form.days[i].machines[j].count = v;
+    else if (k === 'munit') form.days[i].machines[j].unit = v;
+    else if (k === 'work') form.days[i].work = v;
+    refreshDay(i); saveDraft();
   });
-  $('#days').addEventListener('click', e => {
-    const b = e.target.closest('[data-copy]'); if (!b) return;
-    const i = +b.dataset.copy; if (i <= 0) return;
-    const prev = form.days[i - 1];
-    form.days[i].count = prev.count;
-    form.days[i].machine = prev.machine;
-    saveDraft();
-    const row = $('#days').querySelector(`.day[data-i="${i}"]`);
-    if (row) {
-      row.classList.add('has');
-      row.querySelector('[data-k="count"]').value = prev.count;
-      row.querySelector('[data-k="machine"]').value = prev.machine;
+  days.addEventListener('change', e => {
+    const t = e.target; if (!t.dataset || t.dataset.k !== 'munit') return;
+    const i = +t.dataset.i, j = +(t.dataset.j || 0);
+    form.days[i].machines[j].unit = t.value; saveDraft();
+  });
+
+  days.addEventListener('click', async e => {
+    const add = e.target.closest('[data-add]');
+    if (add) {
+      const i = +add.dataset.i;
+      if (add.dataset.add === 'trade') form.days[i].trades.push(emptyTrade());
+      else form.days[i].machines.push(emptyMachine());
+      renderDays(); saveDraft();
+      const box = days.querySelector(`.day[data-i="${i}"]`);
+      if (box) box.scrollIntoView({ block: 'nearest' });
+      return;
     }
-    toast('已套用' + WD[i - 1] + '的人数、机械');
+    const del = e.target.closest('[data-del]');
+    if (del) {
+      const i = +del.dataset.i, j = +del.dataset.j;
+      if (del.dataset.del === 'trade') { form.days[i].trades.splice(j, 1); if (!form.days[i].trades.length) form.days[i].trades.push(emptyTrade()); }
+      else { form.days[i].machines.splice(j, 1); if (!form.days[i].machines.length) form.days[i].machines.push(emptyMachine()); }
+      renderDays(); saveDraft();
+      return;
+    }
+    const cp = e.target.closest('[data-copy]');
+    if (cp) {
+      const i = +cp.dataset.copy; if (i <= 0) return;
+      const prev = form.days[i - 1];
+      form.days[i].trades = JSON.parse(JSON.stringify(prev.trades.filter(t => cleanInline(t.trade) || String(t.count).trim() !== '')));
+      if (!form.days[i].trades.length) form.days[i].trades = [emptyTrade()];
+      form.days[i].machines = JSON.parse(JSON.stringify(prev.machines.filter(m => cleanInline(m.name))));
+      if (!form.days[i].machines.length) form.days[i].machines = [emptyMachine()];
+      renderDays(); saveDraft();
+      toast('已套用' + WD[i - 1] + '的工种人数和机械（工作量/照片需自己填）');
+      return;
+    }
+    const pick = e.target.closest('[data-pick-photo]');
+    if (pick) { pendingDay = +pick.dataset.pickPhoto; $('#photoInput').value = ''; $('#photoInput').click(); return; }
+    const phX = e.target.closest('[data-del-photo]');
+    if (phX) {
+      const id = phX.dataset.delPhoto, i = +phX.dataset.i;
+      const p = form.days[i].photos.find(x => x.id === id);
+      if (p) { try { URL.revokeObjectURL(p.url); } catch (_) { } }
+      form.days[i].photos = form.days[i].photos.filter(x => x.id !== id);
+      try { await phDel(id); } catch (_) { }
+      renderDays(); refreshDay(i); saveDraft();
+      return;
+    }
+  });
+
+  $('#photoInput').addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []);
+    const i = pendingDay;
+    if (!files.length || i < 0 || i > 6) return;
+    toast(`正在保存 ${files.length} 张照片…`);
+    for (const f of files) {
+      if (!/^image\//.test(f.type || '')) continue;
+      const id = uid();
+      const rec = { id, weekStart: form.weekStart, dayIndex: i, name: f.name || ('照片' + id), type: f.type, size: f.size, blob: f };
+      try {
+        await phPut(rec);
+        form.days[i].photos.push({ id, name: rec.name, type: rec.type, url: URL.createObjectURL(f) });
+      } catch (err) { console.error(err); toast('照片保存失败：' + (f.name || '')); }
+    }
+    e.target.value = '';
+    renderDays(); refreshDay(i); saveDraft();
+    toast('照片已留底');
   });
 
   $('#btnGen').addEventListener('click', generate);
   $('#btnCopy').addEventListener('click', copyResult);
   $('#btnRegen').addEventListener('click', () => { $('#resultCard').classList.remove('on'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-  $('#btnClear').addEventListener('click', () => {
-    if (!confirm('清空已填内容？（队伍名称保留）')) return;
+  $('#btnClear').addEventListener('click', async () => {
+    if (!confirm('清空本周已填内容（公司、队伍名称保留）？本机留底的本周照片也会一起清除。')) return;
+    form.days.forEach(d => d.photos.forEach(p => { try { URL.revokeObjectURL(p.url); } catch (_) { } }));
     form.days = [0, 1, 2, 3, 4, 5, 6].map(emptyDay);
     form.other = '';
     $('#other').value = '';
+    await phDelWeek(form.weekStart);
     $('#resultCard').classList.remove('on');
     renderDays(); saveDraft(); toast('已清空');
   });

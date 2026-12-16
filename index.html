@@ -332,8 +332,12 @@ iframe[src*="comment.doubao.link"],
 .tr-kpis{display:grid;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr))}
 .tr-kpis .stat small{font-size:12px;font-weight:400;color:var(--muted-2);margin-left:2px}
 @media(max-width:900px){.tr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tr-seg{display:inline-flex;border:1px solid #d6dfea;border-radius:9px;overflow:hidden;background:#fff}
+.tr-seg button{border:0;background:transparent;padding:6px 12px;font-size:12.5px;color:var(--muted);cursor:pointer;font-weight:500;white-space:nowrap}
+.tr-seg button+button{border-left:1px solid #e2e8f0}
+.tr-seg button.on{background:linear-gradient(145deg,#2f7fd1,#1a4f8a);color:#fff}
 .tr-rank{display:flex;flex-direction:column;gap:10px}
-.tr-rank-row{display:grid;grid-template-columns:minmax(72px,96px) 1fr 92px;gap:8px;align-items:center;font-size:12.5px}
+.tr-rank-row{display:grid;grid-template-columns:minmax(90px,160px) 1fr 140px;gap:8px;align-items:center;font-size:12.5px}
 .tr-rank-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
 .tr-rank-bar{height:8px;background:#eef2f7;border-radius:5px;overflow:hidden}
 .tr-rank-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#2f7fd1,#1a4f8a)}
@@ -346,8 +350,10 @@ iframe[src*="comment.doubao.link"],
 .tr-week-row:hover td{background:#f4f9ff}
 .tr-card{border-left:3px solid #2f7fd1}
 .tr-card + .tr-card{margin-top:11px}
-.tr-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tr-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .tr-team{font-size:16px;font-weight:650;color:#173f6e;letter-spacing:.3px}
+.tr-company-badge{margin-left:8px;background:#fff4e8 !important;border:1px solid #f1d7b8 !important;color:#9a5a12 !important}
+.tr-company-badge:empty{display:none}
 .tr-week-tag{font-size:11.5px;color:var(--muted);margin-left:9px;font-variant-numeric:tabular-nums}
 .tr-head .spacer{flex:1}
 .tr-badge{font-size:11px;color:var(--brand);background:var(--brand-soft);border:1px solid #cfe1f5;border-radius:99px;padding:2px 9px;white-space:nowrap}
@@ -369,12 +375,48 @@ iframe[src*="comment.doubao.link"],
 .tr-chips{display:flex;gap:6px;flex-wrap:wrap}
 .tr-chip{font-size:12px;border:1px solid var(--line);background:#f7fafd;border-radius:7px;padding:2px 8px;color:var(--text)}
 .tr-chip b{color:var(--brand);font-weight:600;margin-left:2px;font-variant-numeric:tabular-nums}
+.tr-chip em{font-style:normal;color:var(--muted-2);font-size:11px}
 .tr-works{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:12.5px}
 .tr-works li{display:flex;gap:8px;align-items:baseline;line-height:1.55}
 .tr-works li em{font-style:normal;flex:0 0 auto;font-size:11px;color:var(--muted-2);font-variant-numeric:tabular-nums;min-width:72px}
 .tr-other{margin-top:11px;font-size:12.5px;background:#fff9ef;border:1px solid #f3e2c4;border-radius:9px;padding:7px 10px;color:#6b4a1a;line-height:1.6}
 .tr-other b{font-weight:600}
-.tr-empty{padding:6px 0;font-size:12px;color:var(--muted-2)}
+.tr-empty{padding:6px 0;font-size:12px;color:var(--muted-2);line-height:1.7}
+/* 按日期归纳：公司分组 + 当日队伍卡片 */
+.tr-company{margin-top:15px}
+.tr-company-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:0 2px 8px}
+.tr-company-name{font-size:14.5px;font-weight:650;color:#0e3a67;letter-spacing:.3px}
+.tr-company-name::before{content:"\25A0";font-size:9px;color:#2f7fd1;margin-right:6px;vertical-align:1px}
+.tr-company-meta{font-size:11.5px;color:var(--muted-2)}
+.tr-company-body{display:flex;flex-direction:column;gap:10px}
+.tr-company-body .tr-card + .tr-card{margin-top:0}
+.tr-daycard{border-left-color:#e07a2f}
+.tr-drow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin-top:11px}
+.tr-dbox{background:#f7fafd;border:1px solid var(--line-2);border-radius:9px;padding:8px 10px;min-width:0}
+.tr-dbox .dt{display:block;font-size:11px;color:var(--muted-2);margin-bottom:3px}
+.tr-dbox .big{font-size:20px;font-weight:650;color:#173f6e;line-height:1.25;margin-bottom:5px;font-variant-numeric:tabular-nums}
+.tr-dbox .big small{font-size:12px;font-weight:400;color:var(--muted-2)}
+.tr-workline{margin-top:9px;font-size:12.5px;line-height:1.6;background:#f7fafd;border:1px solid var(--line-2);border-radius:9px;padding:8px 10px;word-break:break-word}
+.tr-workline em{font-style:normal;color:var(--muted-2);font-size:11px;display:block;margin-bottom:2px}
+.tr-worktxt{font-size:12.5px;line-height:1.55;word-break:break-word}
+.tr-photos{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;align-items:center}
+.tr-ph{position:relative;display:inline-block;width:84px;height:84px;flex:0 0 84px}
+.tr-ph .media-item{width:84px;height:84px;aspect-ratio:auto;margin:0;border-radius:8px}
+.tr-ph-del{position:absolute;right:-5px;top:-5px;width:20px;height:20px;border-radius:50%;border:0;background:#d0473f;color:#fff;font-size:13px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 2px 5px rgba(0,0,0,.25);z-index:2}
+.tr-ph-add{width:84px;height:84px;flex:0 0 84px;border-radius:8px;border:1px dashed #bcd0e6;background:#f7fbff;color:var(--brand);font-size:11.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0;line-height:1.3}
+.tr-ph-add i{font-style:normal;font-size:18px;line-height:1}
+.tr-ph-add:active{background:var(--brand-soft)}
+.tr-phnote{font-size:11.5px;color:#8a6a2a;background:#fff8ea;border:1px solid #f1e0bd;border-radius:8px;padding:5px 9px;margin-top:7px;line-height:1.55}
+.tr-details{margin-top:2px;display:flex;flex-direction:column;gap:7px}
+.tr-detail{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fbfdff}
+.tr-dd-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:4px}
+.tr-dd-h b{font-size:12.5px;color:#173f6e;font-variant-numeric:tabular-nums}
+.tr-dd-h .spacer{flex:1}
+.tr-dd-line{display:flex;gap:7px;align-items:flex-start;margin-top:5px;font-size:12.5px}
+.tr-dd-line > em{font-style:normal;flex:0 0 46px;color:var(--muted-2);font-size:11.5px;padding-top:2px}
+.tr-dd-line .tr-chips{flex:1;min-width:0}
+.tr-dd-line .tr-photos{margin-top:2px}
+.tr-mini{padding:3px 9px !important;font-size:11.5px !important;border-radius:7px !important}
 @media(max-width:680px){
   .tr-week-days{gap:3px}
   .tr-day{padding:4px 1px}
@@ -382,9 +424,10 @@ iframe[src*="comment.doubao.link"],
   .tr-day b{font-size:13px}
   .tr-card{padding:12px}
   .tr-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tr-rank-row{grid-template-columns:minmax(64px,86px) 1fr 82px}
+  .tr-rank-row{grid-template-columns:minmax(70px,100px) 1fr 96px}
   .tr-week-tag{display:block;margin-left:0;margin-top:1px}
-  .tr-works li{flex-direction:column;gap:0}
+  .tr-drow{grid-template-columns:1fr}
+  .tr-company-name{font-size:13.5px}
 }
 </style>
 </head><body>
@@ -578,36 +621,53 @@ iframe[src*="comment.doubao.link"],
     <!-- ================= 劳务队周报 ================= -->
     <section class="view" id="view-teams">
       <div class="card pad">
-        <h3 class="ct">粘贴劳务队周报文字<span class="ct-r">可一次粘贴多个队</span></h3>
-        <textarea id="teamReportInput" rows="4" placeholder="把劳务队在《劳务队周报填报页》生成的文字整段粘贴到这里，例如：
+        <h3 class="ct">粘贴劳务公司周报文字<span class="ct-r">可一次粘贴多个公司 / 多个队伍</span></h3>
+        <textarea id="teamReportInput" rows="5" placeholder="把各劳务公司（队伍）用《劳务队周报填报页》生成的周报文字整段粘贴到这里，可一次粘多份，例如：
 【劳务队周报】
-队伍：桥梁一队
+公司：甘肃XX劳务有限公司
+队伍：路基队伍
 周次：2026-12-14 ~ 2026-12-20
-2026-12-14 周一｜人数:12｜机械:挖机2台、罐车3台｜工作量:3#墩柱钢筋绑扎完成
+2026-12-14 周一｜人数:钢筋工4人、模板工6人、普工8人｜机械:挖掘机 PC220 2台、罐车 12m³ 1辆｜工作量:路基填筑 800m³｜照片:2张
 其他：无
 【/劳务队周报】"></textarea>
         <div class="row mt-s">
           <button class="btn btn-primary btn-sm" id="btnTeamParse">解析并汇总</button>
           <button class="btn btn-sm" id="btnTeamClearInput">清空输入框</button>
-          <span class="hint">把《劳务队周报填报页》发给各劳务队，每周填一次生成文字发你微信；同一队同一周重复粘贴会自动覆盖更新。</span>
+          <span class="hint">把《劳务队周报填报页》发给各劳务公司/队伍，每周填一次（公司、队伍、每天各工种人数、机械型号、工作量、拍照留底）→ 生成文字发你微信 → 整段粘贴到这里。同一公司同一队伍同一周重复粘贴会自动覆盖更新；微信里发来的照片点各日期卡片上的「＋ 照片留底」存进工作台。</span>
         </div>
       </div>
 
       <div class="toolbar mt">
-        <span class="hint">统计周期</span>
-        <select id="trWeek" style="min-width:200px"></select>
+        <div class="tr-seg" id="trMode"><button type="button" data-mode="date" class="on">按日期归纳</button><button type="button" data-mode="week">按周汇总</button></div>
+        <select id="trCompany" style="min-width:150px"></select>
+        <select id="trWeek" style="min-width:180px"></select>
+        <span id="trDateWrap" class="row" style="gap:5px;align-items:center">
+          <button type="button" class="btn btn-sm" id="btnTrPrevDay" title="前一天">‹</button>
+          <select id="trDate" style="min-width:150px"></select>
+          <button type="button" class="btn btn-sm" id="btnTrNextDay" title="后一天">›</button>
+        </span>
         <div class="spacer"></div>
-        <button class="btn btn-sm" id="btnTeamExport">导出周报 CSV</button>
+        <button class="btn btn-sm" id="btnTeamExport">导出 CSV</button>
       </div>
 
-      <div class="tr-kpis mt" id="trKpis"></div>
-
-      <div class="grid g2 mt">
-        <div class="card pad"><h3 class="ct">队伍人员投入对比<span class="ct-r">人·天</span></h3><div class="tr-rank" id="trRank"></div></div>
-        <div class="card pad"><h3 class="ct">周次汇总<span class="ct-r">点一行可切换查看</span></h3><div class="tr-tblwrap" id="trWeeks"></div></div>
+      <!-- 按日期归纳 -->
+      <div id="trDatePane">
+        <div class="tr-kpis mt" id="trDateKpis"></div>
+        <div class="card pad mt"><h3 class="ct">当日工种人数汇总<span class="ct-r" id="trDateTradesTotal"></span></h3><div class="tr-chips" id="trDateTrades"></div></div>
+        <div id="trDateTeams"></div>
       </div>
 
-      <div id="trTeams" style="margin-top:13px"></div>
+      <!-- 按周汇总 -->
+      <div id="trWeekPane" style="display:none">
+        <div class="tr-kpis mt" id="trKpis"></div>
+        <div class="grid g2 mt">
+          <div class="card pad"><h3 class="ct">劳务公司人员投入对比<span class="ct-r">人·天</span></h3><div class="tr-rank" id="trRank"></div></div>
+          <div class="card pad"><h3 class="ct">周次汇总<span class="ct-r">点一行可切换查看</span></h3><div class="tr-tblwrap" id="trWeeks"></div></div>
+        </div>
+        <div id="trTeams" style="margin-top:13px"></div>
+      </div>
+
+      <input type="file" id="fileReportPhotos" accept="image/*" multiple hidden>
     </section>
 
     <!-- ================= 影像库 ================= -->
@@ -1020,19 +1080,23 @@ function normalize(s) {
   });
   if (!Array.isArray(s.teamReports)) s.teamReports = [];
   s.teamReports = s.teamReports.filter(t => t && typeof t === 'object').map(t => {
+    const company = String(t.company || '').trim();
     const team = String(t.team || '').trim();
     let ws = /^\d{4}-\d{2}-\d{2}$/.test(String(t.weekStart || '')) ? t.weekStart : '';
-    let days = Array.isArray(t.days) ? t.days.filter(d => d && /^\d{4}-\d{2}-\d{2}$/.test(String(d.date || ''))).map(d => ({
-      date: d.date,
-      count: (d.count === null || d.count === undefined || d.count === '') ? null : (+d.count || 0),
-      machine: String(d.machine || '').trim(),
-      work: String(d.work || '').trim()
-    })) : [];
+    let days = Array.isArray(t.days) ? t.days.filter(d => d && /^\d{4}-\d{2}-\d{2}$/.test(String(d.date || ''))).map(d => {
+      let trades = Array.isArray(d.trades) ? d.trades.filter(x => x && String(x.trade || '').trim()).map(x => ({ trade: String(x.trade).trim(), count: +x.count || 0 })) : [];
+      let legacyCount = (d.legacyCount === null || d.legacyCount === undefined || d.legacyCount === '') ? null : (+d.legacyCount || 0);
+      let machines = Array.isArray(d.machines) ? d.machines.filter(x => x && (String(x.name || '').trim() || String(x.model || '').trim())).map(x => ({ name: String(x.name || '').trim(), model: String(x.model || '').trim(), count: +x.count || 0, unit: String(x.unit || '台') })) : [];
+      if (!trades.length && legacyCount === null && d.count !== undefined && d.count !== null && d.count !== '') legacyCount = +d.count || 0;
+      if (!machines.length && d.machine) machines = trParseMachines(d.machine);
+      return { date: d.date, trades, legacyCount, machines, work: String(d.work || '').trim(), photoNote: +d.photoNote || 0 };
+    }) : [];
     if (!ws && days.length) ws = trMondayOf(days.map(d => d.date).sort()[0]);
     const we = /^\d{4}-\d{2}-\d{2}$/.test(String(t.weekEnd || '')) ? t.weekEnd : (ws ? trAddDate(ws, 6) : '');
+    const photos = Array.isArray(t.photos) ? t.photos.filter(p => p && p.id).map(p => ({ id: String(p.id), date: /^\d{4}-\d{2}-\d{2}$/.test(String(p.date || '')) ? p.date : '', name: String(p.name || '') })) : [];
     return {
-      kind: 'teamReport', id: String(t.id || (ws && team ? trId(team, ws) : uid())), team, weekStart: ws, weekEnd: we,
-      days, other: String(t.other || ''), raw: String(t.raw || ''), updatedAt: String(t.updatedAt || '')
+      kind: 'teamReport', id: String(t.id || (ws && team ? trId(company, team, ws) : uid())), company, team, weekStart: ws, weekEnd: we,
+      days, photos, other: String(t.other || ''), raw: String(t.raw || ''), updatedAt: String(t.updatedAt || '')
     };
   }).filter(t => t.team && t.weekStart);
   return s;
@@ -2372,8 +2436,14 @@ function closeLB() {
   $('#lbBody').innerHTML = '';
 }
 
-/* =========================== 劳务队周报 =========================== */
+/* =========================== 劳务队周报（v2：公司→队伍 / 工种人数 / 机械型号 / 照片留底 / 按日期归纳） =========================== */
 let trWeekSel = null;
+let trMode = 'date';
+let trDateSel = null;
+let trCompanySel = '';
+let trPhotoCtx = null;
+let trDatesCur = [];
+const TR_WD = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
 
 function trAddDate(s, n) {
   const d = new Date(s + 'T00:00:00'); if (isNaN(d)) return s;
@@ -2391,15 +2461,60 @@ function trHash(str) {
   for (const ch of String(str)) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0;
   return h.toString(36);
 }
-function trId(team, weekStart) { return 'tr_' + String(weekStart).replace(/-/g, '') + '_' + trHash(team); }
+function trId(company, team, weekStart) {
+  const key = (company ? company + '|' : '') + team;
+  return 'tr_' + String(weekStart).replace(/-/g, '') + '_' + trHash(key);
+}
+
+/* 人数文字解析："钢筋工4人、模板工6人" → 工种；纯数字（v1）→ 未分工种人数 */
+function trParseTrades(str) {
+  str = String(str || '').trim();
+  if (!str) return { trades: [], legacyCount: null };
+  if (/^\d+(\.\d+)?\s*人?$/.test(str)) return { trades: [], legacyCount: parseFloat(str) };
+  const trades = [];
+  str.split(/[、,，;；\/]+/).forEach(seg => {
+    seg = seg.trim(); if (!seg) return;
+    let m = seg.match(/^(.*?)(\d+(?:\.\d+)?)\s*人?$/);
+    if (m && m[1].trim()) { trades.push({ trade: m[1].trim(), count: +m[2] }); return; }
+    m = seg.match(/^(\d+(?:\.\d+)?)\s*人?\s*(.+)$/);
+    if (m && m[2].trim()) { trades.push({ trade: m[2].trim(), count: +m[1] }); return; }
+  });
+  if (!trades.length) return { trades: [], legacyCount: null };
+  return { trades, legacyCount: null };
+}
+
+/* 机械文字解析："挖掘机 PC220 2台、罐车 12m³ 1辆" → [{name,model,count,unit}]；兼容 v1 "挖机2台" */
+function trParseMachines(str) {
+  const out = [];
+  String(str || '').split(/[、,，;；\/\n]+/).forEach(seg => {
+    seg = seg.trim(); if (!seg) return;
+    let m = seg.match(/^(.*?)\s*(\d+(?:\.\d+)?)\s*(台班|台|辆|部|套|组|个)?$/);
+    if (m && m[1].trim()) {
+      const unit = (m[3] && m[3] !== '台班') ? m[3] : '台';
+      const parts = m[1].trim().split(/\s+/);
+      out.push({ name: parts[0], model: parts.slice(1).join(' ').trim(), count: +m[2], unit });
+      return;
+    }
+    m = seg.match(/^(\d+(?:\.\d+)?)\s*(台班|台|辆|部|套|组|个)?\s*(.+)$/);
+    if (m && m[3].trim()) {
+      const unit = (m[2] && m[2] !== '台班') ? m[2] : '台';
+      const parts = m[3].trim().split(/\s+/);
+      out.push({ name: parts[0], model: parts.slice(1).join(' ').trim(), count: +m[1], unit });
+      return;
+    }
+    out.push({ name: seg, model: '', count: 1, unit: '台' });
+  });
+  return out;
+}
 
 /* 解析一段周报文字 */
 function parseReportBlock(block) {
   const lines = String(block || '').replace(/\r/g, '').split('\n').map(l => l.trim()).filter(Boolean);
-  let team = '', weekStart = '', weekEnd = '', other = '';
+  let company = '', team = '', weekStart = '', weekEnd = '', other = '';
   const dayMap = new Map();
   lines.forEach(line => {
     let m;
+    if ((m = line.match(/^(?:劳务公司|公司名称|劳务公司名称|公司)(?:名称)?\s*[:：]\s*(.+)$/))) { company = m[1].trim(); return; }
     if ((m = line.match(/^(?:队伍|劳务队|班组)(?:名称)?\s*[:：]\s*(.+)$/))) { team = m[1].trim(); return; }
     if ((m = line.match(/^(?:周次|周期|日期范围)\s*[:：]\s*(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?\s*[~～至\-—]+\s*(?:(\d{4})[-\/.年]?)?(\d{1,2})[-\/.月](\d{1,2})日?/))) {
       weekStart = `${m[1]}-${pad2(m[2])}-${pad2(m[3])}`;
@@ -2413,17 +2528,30 @@ function parseReportBlock(block) {
     }
     if ((m = line.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})\s*周?[一二三四五六日天]?\s*[｜|]?\s*([\s\S]*)$/))) {
       const date = `${m[1]}-${pad2(m[2])}-${pad2(m[3])}`;
-      const rest = m[4] || '';
-      const cnt = rest.match(/人数\s*[:：]\s*(\d+(?:\.\d+)?)/);
-      const mac = rest.match(/机械\s*[:：]\s*([^｜|]+)/);
-      const wrk = rest.match(/工作量\s*[:：]\s*(.+)$/);
-      if (!cnt && !mac && !wrk) return;
-      dayMap.set(date, {
-        date,
-        count: cnt ? +cnt[1] : null,
-        machine: mac ? mac[1].replace(/^[\s:：]+|[\s]+$/g, '') : '',
-        work: wrk ? wrk[1].trim() : ''
+      const rest = (m[4] || '').trim();
+      if (!rest) return;
+      let trades = [], legacyCount = null, machines = [], work = '', photoNote = 0;
+      let matched = false;
+      rest.split(/[｜|]/).forEach(seg => {
+        seg = seg.trim(); if (!seg) return;
+        let x;
+        if ((x = seg.match(/^人数\s*[:：]\s*([\s\S]*)$/))) { const r = trParseTrades(x[1]); trades = r.trades; legacyCount = r.legacyCount; matched = true; return; }
+        if ((x = seg.match(/^机械\s*[:：]\s*([\s\S]*)$/))) { machines = trParseMachines(x[1]); matched = true; return; }
+        if ((x = seg.match(/^工作量\s*[:：]\s*([\s\S]*)$/))) { const v = x[1].trim(); if (v && !/^(无|没有|暂无|-|—)$/.test(v)) work = v; matched = true; return; }
+        if ((x = seg.match(/^照片(?:留底)?\s*[:：]\s*(\d+)\s*张?/))) { photoNote = +x[1] || 0; matched = true; return; }
       });
+      /* 旧格式兜底：字段之间没有竖线时用正则提取 */
+      if (!matched) {
+        const cnt = rest.match(/人数\s*[:：]\s*(\d+(?:\.\d+)?)/);
+        const mac = rest.match(/机械\s*[:：]\s*([^｜|]+)/);
+        const wrk = rest.match(/工作量\s*[:：]\s*(.+)$/);
+        if (!cnt && !mac && !wrk) return;
+        legacyCount = cnt ? +cnt[1] : null;
+        machines = mac ? trParseMachines(mac[1].replace(/^[\s:：]+|[\s]+$/g, '')) : [];
+        work = wrk ? wrk[1].trim() : '';
+      }
+      if (!trades.length && legacyCount === null && !machines.length && !work && !photoNote) return;
+      dayMap.set(date, { date, trades, legacyCount, machines, work, photoNote });
     }
   });
   const days = [...dayMap.values()].sort((a, b) => a.date.localeCompare(b.date));
@@ -2436,9 +2564,9 @@ function parseReportBlock(block) {
   if (!weekEnd) weekEnd = trAddDate(weekStart, 6);
   const ws = weekStart;
   return {
-    kind: 'teamReport', id: trId(team, ws), team, weekStart: ws, weekEnd,
+    kind: 'teamReport', id: trId(company, team, ws), company, team, weekStart: ws, weekEnd,
     days: days.filter(d => d.date >= ws && d.date <= weekEnd),
-    other, raw: String(block || '').trim(), updatedAt: new Date().toISOString()
+    photos: [], other, raw: String(block || '').trim(), updatedAt: new Date().toISOString()
   };
 }
 
@@ -2449,124 +2577,248 @@ function parseTeamReportText(text) {
   let m;
   while ((m = re.exec(src))) { const r = parseReportBlock(m[1]); if (r) out.push(r); }
   if (out.length) return out;
-  /* 容错：没有标志头时，按「队伍：」分段 */
-  const parts = src.split(/(?=^\s*(?:队伍|劳务队|班组)(?:名称)?\s*[:：])/m).filter(x => x.trim());
-  parts.forEach(p => { const r = parseReportBlock(p); if (r) out.push(r); });
+  /* 容错：没有标志头时，按「公司：」或「队伍：」分段 */
+  let parts;
+  if (/^\s*(?:劳务公司|公司)(?:名称)?\s*[:：]/m.test(src)) parts = src.split(/(?=^\s*(?:劳务公司|公司)(?:名称)?\s*[:：])/m);
+  else parts = src.split(/(?=^\s*(?:队伍|劳务队|班组)(?:名称)?\s*[:：])/m);
+  parts.filter(x => x.trim()).forEach(p => { const r = parseReportBlock(p); if (r) out.push(r); });
   return out;
 }
 
-/* 机械文字 → 名称:数量（如 "挖机2台、罐车3台"） */
-function parseMachineStr(str) {
-  const out = [];
-  String(str || '').split(/[、,，;；\/\n]+/).forEach(seg => {
-    seg = seg.trim(); if (!seg) return;
-    let m = seg.match(/^(.*?)(\d+(?:\.\d+)?)\s*(台|辆|部|套|组|个|台班)?$/);
-    if (m && m[1].trim()) { out.push({ name: m[1].trim(), count: +m[2] }); return; }
-    m = seg.match(/^(\d+(?:\.\d+)?)\s*(台|辆|部|套|组|个|台班)?\s*(.+)$/);
-    if (m && m[3].trim()) { out.push({ name: m[3].trim(), count: +m[1] }); return; }
-    out.push({ name: seg, count: 1 });
-  });
-  return out;
+function trDayCount(d) {
+  let has = false, s = 0;
+  (d.trades || []).forEach(t => { has = true; s += (+t.count || 0); });
+  if (has) return s;
+  if (d.legacyCount !== null && d.legacyCount !== undefined && d.legacyCount !== '') return +d.legacyCount || 0;
+  return null;
+}
+function trDayHas(d) {
+  if (!d) return false;
+  return !!((d.trades && d.trades.length) || (d.legacyCount !== null && d.legacyCount !== undefined && d.legacyCount !== '') || (d.machines && d.machines.length) || d.work || (d.photoNote > 0));
+}
+function trTradesChips(d) {
+  if (d.trades && d.trades.length) return d.trades.map(t => `<span class="tr-chip">${esc(t.trade)}<b>×${nf(t.count)}</b></span>`).join('');
+  if (d.legacyCount !== null && d.legacyCount !== undefined && d.legacyCount !== '') return `<span class="tr-chip">未分工种<b>×${nf(d.legacyCount)}</b></span>`;
+  return '<span class="hint">未填</span>';
+}
+function trMachinesChips(d) {
+  if (d.machines && d.machines.length) return d.machines.map(m => `<span class="tr-chip">${esc(m.name)}${m.model ? ` <em>${esc(m.model)}</em>` : ''}<b>×${nf(m.count)}${esc(m.unit || '台')}</b></span>`).join('');
+  return '<span class="hint">未填</span>';
 }
 
 function trReportStats(r) {
-  let total = 0, countDays = 0, filled = 0, peak = 0, machineDays = 0, workItems = 0;
+  let total = 0, countDays = 0, filled = 0, peak = 0, machineDays = 0, workItems = 0, photoNotes = 0;
   (r.days || []).forEach(d => {
-    const hasCount = d.count !== null && d.count !== undefined && d.count !== '';
-    if (hasCount) { const c = +d.count || 0; total += c; countDays++; if (c > peak) peak = c; }
-    if (hasCount || d.machine || d.work) filled++;
-    if (d.machine) parseMachineStr(d.machine).forEach(x => { machineDays += x.count; });
+    const c = trDayCount(d);
+    if (c !== null) { total += c; countDays++; if (c > peak) peak = c; }
+    if (trDayHas(d)) filled++;
+    (d.machines || []).forEach(m => { machineDays += (+m.count || 0); });
     if (d.work) workItems++;
+    if (d.photoNote) photoNotes += d.photoNote;
   });
-  return { total, countDays, filled, peak, machineDays, workItems, avg: countDays ? total / countDays : 0 };
+  return { total, countDays, filled, peak, machineDays, workItems, photoNotes, photos: (r.photos || []).length, avg: countDays ? total / countDays : 0 };
 }
 function trFmt1(n) { return (Math.round((Number(n) || 0) * 10) / 10).toLocaleString('zh-CN'); }
 
 function trAggMachines(r) {
   const map = new Map();
-  (r.days || []).forEach(d => { if (d.machine) parseMachineStr(d.machine).forEach(x => map.set(x.name, (map.get(x.name) || 0) + x.count)); });
-  return [...map.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+  (r.days || []).forEach(d => {
+    (d.machines || []).forEach(m => {
+      const key = [m.name, m.model || '', m.unit || '台'].join('|');
+      const cur = map.get(key) || { name: m.name, model: m.model || '', unit: m.unit || '台', count: 0 };
+      cur.count += (+m.count || 0);
+      map.set(key, cur);
+    });
+  });
+  return [...map.values()].sort((a, b) => b.count - a.count);
 }
 
+function trPhotosHTML(r, date) {
+  const ph = (r.photos || []).filter(p => p.date === date && mediaCache.has(p.id));
+  return ph.map(p => `<span class="tr-ph">${mediaHTML(p.id, '')}<button type="button" class="tr-ph-del" data-del-photo="${esc(p.id)}" data-report="${esc(r.id)}" title="删除照片">×</button></span>`).join('');
+}
+
+/* =========================== 渲染入口 =========================== */
 function renderTeams() {
-  const sel = $('#trWeek'); if (!sel) return;
+  const compSel = $('#trCompany'); if (!compSel) return;
   const all = state.teamReports || [];
-  const weeks = [...new Set(all.map(r => r.weekStart))].sort().reverse();
+  const companies = [...new Set(all.map(r => r.company || '').filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+  const hasNone = all.some(r => !r.company);
+  if (trCompanySel === '__none__' && !hasNone) trCompanySel = '';
+  if (trCompanySel && trCompanySel !== '__none__' && !companies.includes(trCompanySel)) trCompanySel = '';
+  compSel.innerHTML = `<option value="">全部劳务公司${companies.length ? '（' + companies.length + ' 家）' : ''}</option>`
+    + companies.map(c => `<option value="${esc(c)}"${c === trCompanySel ? ' selected' : ''}>${esc(c)}</option>`).join('')
+    + (hasNone ? `<option value="__none__"${trCompanySel === '__none__' ? ' selected' : ''}>（未填劳务公司）</option>` : '');
+  compSel.value = trCompanySel;
+  const base = all.filter(r => !trCompanySel || (trCompanySel === '__none__' ? !r.company : r.company === trCompanySel));
+  const weeks = [...new Set(base.map(r => r.weekStart))].sort().reverse();
   if (trWeekSel === null) trWeekSel = weeks.length ? weeks[0] : 'all';
   if (trWeekSel !== 'all' && !weeks.includes(trWeekSel)) trWeekSel = weeks.length ? weeks[0] : 'all';
+  const sel = $('#trWeek');
   sel.innerHTML = weeks.map(w => `<option value="${w}"${w === trWeekSel ? ' selected' : ''}>${w} ~ ${trAddDate(w, 6)}</option>`).join('')
     + (weeks.length ? `<option value="all"${trWeekSel === 'all' ? ' selected' : ''}>全部周（累计）</option>` : `<option value="all">暂无周报</option>`);
+  const dateMode = trMode === 'date';
+  $('#trDatePane').style.display = dateMode ? '' : 'none';
+  $('#trWeekPane').style.display = dateMode ? 'none' : '';
+  sel.style.display = dateMode ? 'none' : '';
+  $('#trDateWrap').style.display = dateMode ? '' : 'none';
+  document.querySelectorAll('#trMode button').forEach(b => b.classList.toggle('on', b.dataset.mode === trMode));
   updateBranding();
+  if (dateMode) renderTeamsByDate(base); else renderTeamsByWeek(base, weeks);
+}
 
-  const list = trWeekSel === 'all' ? all.slice() : all.filter(r => r.weekStart === trWeekSel);
-  list.sort((a, b) => b.weekStart.localeCompare(a.weekStart) || trReportStats(b).total - trReportStats(a).total || a.team.localeCompare(b.team, 'zh-CN'));
+/* =========================== 按日期归纳 =========================== */
+function renderTeamsByDate(base) {
+  const WD7 = TR_WD;
+  const map = new Map();
+  base.forEach(r => (r.days || []).forEach(d => {
+    if (!trDayHas(d)) return;
+    const arr = map.get(d.date) || []; arr.push({ r, d }); map.set(d.date, arr);
+  }));
+  const dates = [...map.keys()].sort().reverse();
+  trDatesCur = dates;
+  const kpiBox = $('#trDateKpis'), tradeBox = $('#trDateTrades'), totalEl = $('#trDateTradesTotal'), box = $('#trDateTeams'), dsel = $('#trDate');
+  if (!dates.length) {
+    dsel.innerHTML = `<option value="">暂无日期</option>`;
+    kpiBox.innerHTML = `<div class="stat"><b>0<small> 家</small></b><span>当日劳务公司</span></div><div class="stat"><b>0<small> 支</small></b><span>当日在场队伍</span></div><div class="stat"><b>0<small> 人</small></b><span>当日合计人数</span></div><div class="stat"><b>0<small> 台</small></b><span>当日机械台数</span></div><div class="stat"><b>0<small> 张</small></b><span>照片留底</span></div>`;
+    tradeBox.innerHTML = `<span class="hint">暂无数据</span>`; totalEl.textContent = '';
+    box.innerHTML = `<div class="card pad" style="margin-top:13px"><div class="tr-empty">还没有劳务公司周报。把《劳务队周报填报页》发给各劳务公司（队伍）：每周填一次（公司 → 队伍 → 每天各工种人数、机械及型号、工作量、照片留底）→ 生成文字发你微信 → 回到上方整段粘贴 → 这里就会按日期逐日归纳各公司、各队伍的情况。</div></div>`;
+    return;
+  }
+  const today = todayStr();
+  if (!trDateSel || !dates.includes(trDateSel)) trDateSel = dates.find(x => x <= today) || dates[0];
+  dsel.innerHTML = dates.map(dt => `<option value="${dt}"${dt === trDateSel ? ' selected' : ''}>${dt} ${weekOf(dt)}</option>`).join('');
+  const entries = (map.get(trDateSel) || []).slice().sort((a, b) => (a.r.company || '').localeCompare(b.r.company || '', 'zh-CN') || a.r.team.localeCompare(b.r.team, 'zh-CN'));
 
-  /* KPI */
-  let totalPeople = 0, countDays = 0, filledDays = 0, machineDays = 0, workItems = 0;
-  const teamSet = new Set();
-  list.forEach(r => { teamSet.add(r.team); const st = trReportStats(r); totalPeople += st.total; countDays += st.countDays; filledDays += st.filled; machineDays += st.machineDays; workItems += st.workItems; });
+  const comps = new Set(); let total = 0, macs = 0, photoNotes = 0, attached = 0;
+  entries.forEach(({ r, d }) => {
+    comps.add(r.company || '未填公司');
+    const c = trDayCount(d); if (c !== null) total += c;
+    (d.machines || []).forEach(m => { macs += (+m.count || 0); });
+    if (d.photoNote) photoNotes += d.photoNote;
+    attached += (r.photos || []).filter(p => p.date === trDateSel && mediaCache.has(p.id)).length;
+  });
+  kpiBox.innerHTML = `
+    <div class="stat"><b>${comps.size}<small> 家</small></b><span>当日劳务公司</span></div>
+    <div class="stat"><b>${entries.length}<small> 支</small></b><span>当日在场队伍</span></div>
+    <div class="stat"><b>${nf(total)}<small> 人</small></b><span>当日合计人数</span></div>
+    <div class="stat"><b>${nf(macs)}<small> 台</small></b><span>当日机械台数</span></div>
+    <div class="stat"><b>${nf(attached)}<small> 张</small></b><span>照片留底${photoNotes ? '（报备 ' + photoNotes + ' 张）' : ''}</span></div>`;
+
+  /* 当日工种人数汇总 */
+  const tmap = new Map(); let legacy = 0;
+  entries.forEach(({ d }) => {
+    if ((d.trades || []).length) d.trades.forEach(t => tmap.set(t.trade, (tmap.get(t.trade) || 0) + (+t.count || 0)));
+    else { const c = trDayCount(d); if (c !== null) legacy += c; }
+  });
+  if (legacy) tmap.set('未分工种', (tmap.get('未分工种') || 0) + legacy);
+  const tarr = [...tmap.entries()].sort((a, b) => b[1] - a[1]);
+  totalEl.textContent = tarr.length ? `合计 ${nf(total)} 人 · ${tarr.length} 个工种` : '';
+  tradeBox.innerHTML = tarr.length ? tarr.map(([k, v]) => `<span class="tr-chip">${esc(k)}<b>${nf(v)} 人</b></span>`).join('') : `<span class="hint">当日未填工种人数</span>`;
+
+  /* 按劳务公司分组 → 各队伍当日卡片 */
+  const groups = new Map();
+  entries.forEach(e => { const key = e.r.company || '未填劳务公司'; const g = groups.get(key) || []; g.push(e); groups.set(key, g); });
+  box.innerHTML = [...groups.entries()].map(([comp, list]) => {
+    let gTotal = 0, gMac = 0;
+    list.forEach(({ d }) => { const c = trDayCount(d); if (c !== null) gTotal += c; (d.machines || []).forEach(m => { gMac += (+m.count || 0); }); });
+    return `<div class="tr-company">
+      <div class="tr-company-head"><span class="tr-company-name">${esc(comp)}</span><span class="tr-company-meta">${list.length} 支队伍 · 合计 ${nf(gTotal)} 人 · 机械 ${nf(gMac)} 台</span></div>
+      <div class="tr-company-body">${list.map(({ r, d }) => trDayCardHTML(r, d)).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function trDayCardHTML(r, d) {
+  const date = d.date, cnt = trDayCount(d);
+  const phCount = (r.photos || []).filter(p => p.date === date && mediaCache.has(p.id)).length;
+  const photos = trPhotosHTML(r, date);
+  const needNote = d.photoNote && phCount < d.photoNote;
+  return `<div class="card pad tr-card tr-daycard">
+    <div class="tr-head">
+      <div><b class="tr-team">${esc(r.team)}</b><span class="tr-week-tag">${r.weekStart.slice(5)} ~ ${r.weekEnd.slice(5)} 本周周报</span></div>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-sm" data-add-photos="${esc(r.id)}" data-date="${date}">＋ 照片留底</button>
+      <button type="button" class="btn btn-sm btn-danger" data-del-report="${esc(r.id)}" title="删除该队伍本周整份周报">删周报</button>
+    </div>
+    <div class="tr-drow">
+      <div class="tr-dbox"><span class="dt">当日人数（按工种）</span><div class="big">${cnt !== null ? nf(cnt) + ' <small>人</small>' : '—'}</div><div class="tr-chips">${trTradesChips(d)}</div></div>
+      <div class="tr-dbox"><span class="dt">机械（含型号）</span><div class="tr-chips">${trMachinesChips(d)}</div></div>
+    </div>
+    <div class="tr-workline"><em>完成工作量</em>${d.work ? esc(d.work) : '<span class="hint">未填</span>'}</div>
+    ${(photos || needNote) ? `<div class="tr-photos">${photos}${needNote ? `<button type="button" class="tr-ph-add" data-add-photos="${esc(r.id)}" data-date="${date}"><i>＋</i><span>补传照片</span></button>` : ''}</div>` : ''}
+    ${needNote ? `<div class="tr-phnote">队伍报备了 ${d.photoNote} 张照片（微信里应该发给你了），已留底 ${phCount} 张；剩余的点「补传照片」存进来。</div>` : ''}
+    ${r.other ? `<div class="tr-other"><b>本周其他备注：</b>${esc(r.other)}</div>` : ''}
+  </div>`;
+}
+
+/* =========================== 按周汇总 =========================== */
+function renderTeamsByWeek(base, weeks) {
+  const WD7 = TR_WD;
+  const list = (trWeekSel === 'all' ? base.slice() : base.filter(r => r.weekStart === trWeekSel))
+    .sort((a, b) => b.weekStart.localeCompare(a.weekStart) || (a.company || '').localeCompare(b.company || '', 'zh-CN') || trReportStats(b).total - trReportStats(a).total || a.team.localeCompare(b.team, 'zh-CN'));
+  let totalPeople = 0, countDays = 0, machineDays = 0, photos = 0;
+  const compSet = new Set();
+  list.forEach(r => { if (r.company) compSet.add(r.company); const st = trReportStats(r); totalPeople += st.total; countDays += st.countDays; machineDays += st.machineDays; photos += st.photos; });
   $('#trKpis').innerHTML = `
-    <div class="stat"><b>${teamSet.size}<small> 支</small></b><span>填报队伍${trWeekSel === 'all' ? '（累计）' : '（本周）'}</span></div>
+    <div class="stat"><b>${compSet.size}<small> 家</small></b><span>劳务公司${(trCompanySel === '' && base.some(r => !r.company)) ? '（另有未填公司）' : ''}</span></div>
+    <div class="stat"><b>${list.length}<small> 支</small></b><span>填报队伍${trWeekSel === 'all' ? '（累计）' : '（本周）'}</span></div>
     <div class="stat"><b>${nf(totalPeople)}</b><span>合计人·天</span></div>
     <div class="stat"><b>${trFmt1(countDays ? totalPeople / countDays : 0)}<small> 人</small></b><span>日均在场人数</span></div>
-    <div class="stat"><b>${nf(machineDays)}</b><span>机械台·日</span></div>
-    <div class="stat"><b>${nf(filledDays)}<small> 天</small></b><span>已填施工天 / 工作量 ${workItems} 条</span></div>`;
+    <div class="stat"><b>${nf(machineDays)}</b><span>机械台·日 · 照片 ${nf(photos)} 张</span></div>`;
 
-  /* 队伍排名（按筛选周期累计） */
+  /* 劳务公司排名（按筛选周期累计） */
   const rankBox = $('#trRank');
   if (!list.length) {
-    rankBox.innerHTML = `<div class="tr-empty">还没有劳务队周报。把《劳务队周报填报页》发给各劳务队，收到周报文字后在上方粘贴即可汇总。</div>`;
+    rankBox.innerHTML = `<div class="tr-empty">还没有劳务公司周报。把《劳务队周报填报页》发给各劳务公司（队伍），收到周报文字后在上方粘贴即可汇总。</div>`;
   } else {
-    const byTeam = new Map();
+    const byComp = new Map();
     list.forEach(r => {
+      const key = r.company || '未填劳务公司';
       const st = trReportStats(r);
-      const cur = byTeam.get(r.team) || { team: r.team, total: 0, weeks: 0, machineDays: 0 };
-      cur.total += st.total; cur.weeks++; cur.machineDays += st.machineDays; byTeam.set(r.team, cur);
+      const cur = byComp.get(key) || { company: key, total: 0, teams: new Set() };
+      cur.total += st.total; cur.teams.add(r.team); byComp.set(key, cur);
     });
-    const rank = [...byTeam.values()].sort((a, b) => b.total - a.total);
+    const rank = [...byComp.values()].sort((a, b) => b.total - a.total);
     const max = Math.max(1, ...rank.map(x => x.total));
-    rankBox.innerHTML = rank.map(x => `<div class="tr-rank-row"><span class="tr-rank-name" title="${esc(x.team)}">${esc(x.team)}</span><span class="tr-rank-bar"><i style="width:${Math.max(3, Math.round(x.total / max * 100))}%"></i></span><span class="tr-rank-val"><b>${nf(x.total)}</b> 人·天</span></div>`).join('');
+    rankBox.innerHTML = rank.map(x => `<div class="tr-rank-row"><span class="tr-rank-name" title="${esc(x.company)}">${esc(x.company)}</span><span class="tr-rank-bar"><i style="width:${Math.max(3, Math.round(x.total / max * 100))}%"></i></span><span class="tr-rank-val"><b>${nf(x.total)}</b> 人·天 · ${x.teams.size}队</span></div>`).join('');
   }
 
-  /* 周次汇总表（始终展示全部周） */
+  /* 周次汇总表（按公司筛选后的全部周） */
   const weekBox = $('#trWeeks');
   if (!weeks.length) {
     weekBox.innerHTML = `<div class="tr-empty">暂无数据</div>`;
   } else {
     const rows = weeks.map(w => {
-      const rs = all.filter(r => r.weekStart === w);
-      let tp = 0, cd = 0, md = 0; const ts = new Set();
-      rs.forEach(r => { ts.add(r.team); const st = trReportStats(r); tp += st.total; cd += st.countDays; md += st.machineDays; });
-      return `<tr class="tr-week-row${trWeekSel === w ? ' on' : ''}" data-week="${w}"><td style="font-variant-numeric:tabular-nums">${w.slice(5)} ~ ${trAddDate(w, 6).slice(5)}</td><td>${ts.size} 支</td><td><b>${nf(tp)}</b> 人·天</td><td>${trFmt1(cd ? tp / cd : 0)} 人</td><td>${nf(md)} 台日</td></tr>`;
+      const rs = base.filter(r => r.weekStart === w);
+      let tp = 0, cd = 0, md = 0; const cs = new Set(), ts = new Set();
+      rs.forEach(r => { if (r.company) cs.add(r.company); ts.add(r.team); const st = trReportStats(r); tp += st.total; cd += st.countDays; md += st.machineDays; });
+      return `<tr class="tr-week-row${trWeekSel === w ? ' on' : ''}" data-week="${w}"><td style="font-variant-numeric:tabular-nums">${w.slice(5)} ~ ${trAddDate(w, 6).slice(5)}</td><td>${cs.size} 家 / ${ts.size} 支</td><td><b>${nf(tp)}</b> 人·天</td><td>${trFmt1(cd ? tp / cd : 0)} 人</td><td>${nf(md)} 台日</td></tr>`;
     }).join('');
-    weekBox.innerHTML = `<table><thead><tr><th>周次</th><th>队伍</th><th>人员</th><th>日均</th><th>机械</th></tr></thead><tbody>${rows}</tbody></table>`;
+    weekBox.innerHTML = `<table><thead><tr><th>周次</th><th>公司/队伍</th><th>人员</th><th>日均</th><th>机械</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
 
-  /* 队伍周报卡片 */
+  /* 周报卡片（公司 + 队伍） */
   const box = $('#trTeams');
   if (!list.length) { box.innerHTML = ''; return; }
-  const WD7 = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
   box.innerHTML = list.map(r => {
     const st = trReportStats(r);
-    const dayCell = (i) => {
+    const dayCell = i => {
       const date = trAddDate(r.weekStart, i);
       const d = (r.days || []).find(x => x.date === date);
-      const hasCount = d && d.count !== null && d.count !== undefined && d.count !== '';
-      const any = d && (hasCount || d.machine || d.work);
-      return `<div class="tr-day${any ? ' filled' : ' empty'}" title="${date}"><span>${WD7[i]}</span><span>${date.slice(5)}</span><b>${hasCount ? d.count : (any ? '·' : '—')}</b></div>`;
+      const c = d ? trDayCount(d) : null;
+      const any = d && trDayHas(d);
+      return `<div class="tr-day${any ? ' filled' : ' empty'}" title="${date}"><span>${WD7[i]}</span><span>${date.slice(5)}</span><b>${c !== null ? nf(c) : (any ? '·' : '—')}</b></div>`;
     };
     const macs = trAggMachines(r);
-    const chips = macs.length ? macs.map(x => `<span class="tr-chip">${esc(x.name)}<b>×${nf(x.count)}</b></span>`).join('') : `<span class="hint">未填</span>`;
-    const works = (r.days || []).filter(d => d.work);
-    const worksHtml = works.length
-      ? `<ul class="tr-works">${works.map(d => `<li><em>${d.date.slice(5)} ${weekOf(d.date)}</em><span>${esc(d.work)}</span></li>`).join('')}</ul>`
-      : `<span class="hint">未填</span>`;
+    const chips = macs.length ? macs.map(x => `<span class="tr-chip">${esc(x.name)}${x.model ? ` <em>${esc(x.model)}</em>` : ''}<b>×${nf(x.count)}${esc(x.unit || '台')}日</b></span>`).join('') : `<span class="hint">未填</span>`;
+    const details = (r.days || []).filter(trDayHas).map(d => trDayDetailHTML(r, d)).join('');
     return `<div class="card pad tr-card">
       <div class="tr-head">
-        <div><b class="tr-team">${esc(r.team)}</b><span class="tr-week-tag">${r.weekStart} ~ ${r.weekEnd}（${weekOf(r.weekStart)}~${weekOf(r.weekEnd)}）</span></div>
+        <div><b class="tr-team">${esc(r.team)}</b>${r.company ? `<span class="tr-badge tr-company-badge">${esc(r.company)}</span>` : ''}<span class="tr-week-tag">${r.weekStart} ~ ${r.weekEnd}（${weekOf(r.weekStart)}~${weekOf(r.weekEnd)}）</span></div>
         <span class="spacer"></span>
-        <span class="tr-badge">已填 ${st.filled}/7 天</span>
-        <button class="btn btn-sm btn-danger" data-del-report="${esc(r.id)}">删除</button>
+        <span class="tr-badge">已填 ${st.filled}/7 天${st.photos ? ' · 照片 ' + st.photos + ' 张' : ''}</span>
+        <button type="button" class="btn btn-sm btn-danger" data-del-report="${esc(r.id)}">删除</button>
       </div>
       <div class="tr-metrics">
         <div><span>合计人·天</span><b>${nf(st.total)}</b></div>
@@ -2575,27 +2827,62 @@ function renderTeams() {
         <div><span>机械台·日</span><b>${nf(st.machineDays)}</b></div>
       </div>
       <div class="tr-week-days">${[0, 1, 2, 3, 4, 5, 6].map(dayCell).join('')}</div>
-      <div class="tr-sec"><span class="tr-sec-t">机械投入（周合计）</span><div class="tr-chips">${chips}</div></div>
-      <div class="tr-sec"><span class="tr-sec-t">每日完成工作量</span>${worksHtml}</div>
+      <div class="tr-sec"><span class="tr-sec-t">机械投入（周合计，含型号）</span><div class="tr-chips">${chips}</div></div>
+      <div class="tr-sec"><span class="tr-sec-t">每日明细（工种人数 / 机械型号 / 工作量 / 照片）</span>${details ? `<div class="tr-details">${details}</div>` : '<span class="hint">未填</span>'}</div>
       ${r.other ? `<div class="tr-other"><b>其他备注：</b>${esc(r.other)}</div>` : ''}
     </div>`;
   }).join('');
 }
 
+function trDayDetailHTML(r, d) {
+  const cnt = trDayCount(d);
+  const phCount = (r.photos || []).filter(p => p.date === d.date && mediaCache.has(p.id)).length;
+  const photos = trPhotosHTML(r, d.date);
+  return `<div class="tr-detail">
+    <div class="tr-dd-h"><b>${d.date.slice(5)} ${weekOf(d.date)}</b>${cnt !== null ? `<span>合计 ${nf(cnt)} 人</span>` : ''}<span class="spacer"></span><button type="button" class="btn btn-sm tr-mini" data-add-photos="${esc(r.id)}" data-date="${d.date}">＋ 照片留底</button></div>
+    <div class="tr-dd-line"><em>工种人数</em><div class="tr-chips">${trTradesChips(d)}</div></div>
+    <div class="tr-dd-line"><em>机械</em><div class="tr-chips">${trMachinesChips(d)}</div></div>
+    ${d.work ? `<div class="tr-dd-line"><em>工作量</em><span class="tr-worktxt">${esc(d.work)}</span></div>` : ''}
+    ${(photos || (d.photoNote && phCount < d.photoNote)) ? `<div class="tr-photos">${photos}${(d.photoNote && phCount < d.photoNote) ? `<button type="button" class="tr-ph-add" data-add-photos="${esc(r.id)}" data-date="${d.date}"><i>＋</i><span>补传照片</span></button>` : ''}</div>` : ''}
+    ${(d.photoNote && phCount < d.photoNote) ? `<div class="tr-phnote">队伍报备照片 ${d.photoNote} 张（微信查收），已留底 ${phCount} 张。</div>` : ''}
+  </div>`;
+}
+
+/* =========================== 导出 CSV =========================== */
 function exportTeamCSV() {
   const all = state.teamReports || [];
-  const list = trWeekSel === 'all' ? all : all.filter(r => r.weekStart === trWeekSel);
+  let list = all.filter(r => !trCompanySel || (trCompanySel === '__none__' ? !r.company : r.company === trCompanySel));
+  if (trMode === 'week' && trWeekSel && trWeekSel !== 'all') list = list.filter(r => r.weekStart === trWeekSel);
   if (!list.length) { toast('没有可导出的周报'); return; }
-  const head = ['周次起始', '周次结束', '队伍名称', '日期', '星期', '人数', '机械', '完成工作量', '其他备注'];
+  const head = ['劳务公司', '队伍名称', '周次起始', '周次结束', '日期', '星期', '工种人数', '合计人数', '机械（名称/型号/数量）', '完成工作量', '照片留底（张）', '队伍报备照片（张）', '其他备注'];
   const rows = [];
-  list.slice().sort((a, b) => a.weekStart.localeCompare(b.weekStart) || a.team.localeCompare(b.team, 'zh-CN')).forEach(r => {
+  list.slice().sort((a, b) => a.weekStart.localeCompare(b.weekStart) || (a.company || '').localeCompare(b.company || '', 'zh-CN') || a.team.localeCompare(b.team, 'zh-CN')).forEach(r => {
     const days = (r.days || []).slice().sort((a, b) => a.date.localeCompare(b.date));
-    if (!days.length) rows.push([r.weekStart, r.weekEnd, r.team, '', '', '', '', '', r.other || '']);
-    days.forEach(d => rows.push([r.weekStart, r.weekEnd, r.team, d.date, weekOf(d.date), d.count === null ? '' : d.count, d.machine || '', d.work || '', r.other || '']));
+    if (!days.length) { rows.push([r.company || '', r.team, r.weekStart, r.weekEnd, '', '', '', '', '', '', '', '', r.other || '']); return; }
+    days.forEach(d => {
+      const tradesText = (d.trades || []).length ? d.trades.map(t => `${t.trade}${nf(t.count)}人`).join('、') : '';
+      const macsText = (d.machines || []).map(m => `${m.name}${m.model ? ' ' + m.model : ''} ${nf(m.count)}${m.unit || '台'}`).join('、');
+      const cnt = trDayCount(d);
+      const att = (r.photos || []).filter(p => p.date === d.date).length;
+      rows.push([r.company || '', r.team, r.weekStart, r.weekEnd, d.date, weekOf(d.date), tradesText, cnt === null ? '' : nf(cnt), macsText, d.work || '', att, d.photoNote || '', r.other || '']);
+    });
   });
   const csv = [head, ...rows].map(row => row.map(c => `"${String(c == null ? '' : c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
-  download(`劳务队周报_${todayStr()}.csv`, '\ufeff' + csv, 'text/csv;charset=utf-8');
+  download(`劳务公司周报_${todayStr()}.csv`, '\ufeff' + csv, 'text/csv;charset=utf-8');
   toast(`已导出 ${list.length} 份周报`);
+}
+
+/* =========================== 事件绑定 =========================== */
+function trDelReport(id) {
+  const r = state.teamReports.find(x => x.id === id); if (!r) return;
+  if (!confirm(`确定删除「${r.company ? r.company + ' · ' : ''}${r.team}」${r.weekStart} ~ ${r.weekEnd} 的周报？删除后不可恢复。`)) return;
+  state.teamReports = state.teamReports.filter(x => x.id !== id);
+  persist(); renderAll(); toast('已删除该周报');
+}
+function trOpenPhotoPicker(reportId, date) {
+  trPhotoCtx = { reportId, date };
+  const inp = $('#fileReportPhotos'); inp.value = '';
+  inp.click();
 }
 
 function bindTeams() {
@@ -2604,37 +2891,82 @@ function bindTeams() {
     const text = ta.value || '';
     if (!text.trim()) { toast('先把周报文字粘贴进来'); return; }
     const reps = parseTeamReportText(text);
-    if (!reps.length) { toast('没识别到周报内容，请粘贴填报页生成的完整文字（含「队伍：」）'); return; }
+    if (!reps.length) { toast('没识别到周报内容，请粘贴填报页生成的完整文字（含「公司：」「队伍：」）'); return; }
     let add = 0, upd = 0;
     reps.forEach(rep => {
       const i = state.teamReports.findIndex(x => x.id === rep.id);
       if (i < 0) { state.teamReports.push(rep); add++; }
-      else { state.teamReports[i] = Object.assign({}, rep, { updatedAt: new Date().toISOString() }); upd++; }
+      else { state.teamReports[i] = Object.assign({}, rep, { updatedAt: new Date().toISOString(), photos: (state.teamReports[i].photos || []) }); upd++; }
     });
-    state.teamReports.sort((a, b) => b.weekStart.localeCompare(a.weekStart) || a.team.localeCompare(b.team, 'zh-CN'));
+    state.teamReports.sort((a, b) => b.weekStart.localeCompare(a.weekStart) || (a.company || '').localeCompare(b.company || '', 'zh-CN') || a.team.localeCompare(b.team, 'zh-CN'));
     trWeekSel = reps.map(r => r.weekStart).sort().pop();
+    trDateSel = reps.reduce((mx, r) => { (r.days || []).forEach(d => { if (!mx || d.date > mx) mx = d.date; }); return mx; }, '');
     ta.value = '';
     persist(); renderAll();
     toast(`已汇总：新增 ${add} 份，更新 ${upd} 份`);
   });
   $('#btnTeamClearInput').addEventListener('click', () => { $('#teamReportInput').value = ''; });
   $('#trWeek').addEventListener('change', e => { trWeekSel = e.target.value; renderTeams(); });
-  $('#trWeeks').addEventListener('click', e => {
-    const row = e.target.closest('[data-week]'); if (!row) return;
-    trWeekSel = row.dataset.week; renderTeams();
-  });
+  $('#trCompany').addEventListener('change', e => { trCompanySel = e.target.value; trDateSel = null; renderTeams(); });
+  $('#trMode').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (!b) return; trMode = b.dataset.mode; renderTeams(); });
+  $('#trDate').addEventListener('change', e => { trDateSel = e.target.value; renderTeams(); });
+  const stepDay = n => {
+    const i = trDatesCur.indexOf(trDateSel); if (i < 0) return;
+    const j = i + n;
+    if (j < 0) { toast('已是最新一天'); return; }
+    if (j >= trDatesCur.length) { toast('已是最早一天'); return; }
+    trDateSel = trDatesCur[j]; renderTeams();
+  };
+  $('#btnTrPrevDay').addEventListener('click', () => stepDay(1));
+  $('#btnTrNextDay').addEventListener('click', () => stepDay(-1));
+  $('#trWeeks').addEventListener('click', e => { const row = e.target.closest('[data-week]'); if (!row) return; trWeekSel = row.dataset.week; renderTeams(); });
   $('#btnTeamExport').addEventListener('click', exportTeamCSV);
-  $('#trTeams').addEventListener('click', e => {
-    const b = e.target.closest('[data-del-report]'); if (!b) return;
-    const id = b.dataset.delReport;
-    const r = state.teamReports.find(x => x.id === id);
-    if (!r) return;
-    if (!confirm(`确定删除「${r.team}」${r.weekStart} ~ ${r.weekEnd} 的周报？删除后不可恢复。`)) return;
-    state.teamReports = state.teamReports.filter(x => x.id !== id);
-    persist(); renderAll(); toast('已删除该周报');
+
+  const onClick = async e => {
+    const delR = e.target.closest('[data-del-report]');
+    if (delR) { trDelReport(delR.dataset.delReport); return; }
+    const addP = e.target.closest('[data-add-photos]');
+    if (addP) { trOpenPhotoPicker(addP.dataset.addPhotos, addP.dataset.date); return; }
+    const delP = e.target.closest('[data-del-photo]');
+    if (delP) {
+      e.preventDefault(); e.stopPropagation();
+      const pid = delP.dataset.delPhoto, rid = delP.dataset.report;
+      const r = state.teamReports.find(x => x.id === rid); if (!r) return;
+      const ph = (r.photos || []).find(p => p.id === pid);
+      if (!confirm(`确定删除这张照片留底${ph && ph.date ? '（' + ph.date + '）' : ''}？`)) return;
+      r.photos = (r.photos || []).filter(p => p.id !== pid);
+      try { await mediaDel(pid); } catch (err) { }
+      mediaCache.delete(pid);
+      const u = urlCache.get(pid); if (u) { try { URL.revokeObjectURL(u); } catch (err) { } urlCache.delete(pid); }
+      persist(); renderAll(); updateStoreInfo(); toast('已删除照片');
+      return;
+    }
+  };
+  $('#trDateTeams').addEventListener('click', onClick);
+  $('#trTeams').addEventListener('click', onClick);
+
+  $('#fileReportPhotos').addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []);
+    const ctx = trPhotoCtx; if (!ctx || !files.length) return;
+    const r = state.teamReports.find(x => x.id === ctx.reportId);
+    if (!r) { toast('该周报已删除'); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ctx.date || '')) { toast('缺少归属日期'); return; }
+    r.photos = Array.isArray(r.photos) ? r.photos : [];
+    let ok = 0;
+    toast(`正在保存 ${files.length} 张照片…`);
+    for (const f of files) {
+      if (!/^(image|video)\//.test(f.type || '')) continue;
+      const id = uid();
+      const rec = { id, name: f.name || ('照片' + id), type: f.type, size: f.size, date: ctx.date, blob: f };
+      try { await mediaPut(rec); ok++; mediaCache.set(id, rec); r.photos.push({ id, date: ctx.date, name: rec.name, type: rec.type }); }
+      catch (err) { console.error(err); }
+    }
+    e.target.value = '';
+    if (!ok) { toast('没有保存成功（可能不是图片文件）'); return; }
+    persist(); renderAll(); updateStoreInfo();
+    toast(`已为 ${ctx.date} 留底 ${ok} 张照片`);
   });
 }
-
 async function init() {
   loadState();
   ensureDatalists();
