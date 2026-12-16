@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1d2f">
+<title>劳务公司日报填报</title>
+<style>
+:root{
+  --bg:#eef3f9; --panel:#fff; --line:#e2e8f0; --line-2:#eef2f7;
+  --text:#16202b; --muted:#6a7887; --muted-2:#8d9aa8;
+  --brand:#1a4f8a; --brand-2:#2f7fd1; --brand-soft:#e8f1fb;
+  --accent:#e07a2f; --ok:#1a9b70; --warn:#d19b00; --bad:#d0473f;
+  --r:13px; --r-sm:9px;
+  --sh:0 1px 2px rgba(20,40,70,.05),0 10px 26px -16px rgba(20,40,70,.24);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
+}
+input,textarea,select,button{font-family:inherit;font-size:15px;color:inherit}
+::selection{background:#cfe3fa}
+
+/* 顶部 */
+.hero{
+  background:radial-gradient(700px 320px at 10% -20%,#204a7c 0%,transparent 62%),
+             radial-gradient(600px 300px at 95% 0%,#1b3a5f 0%,transparent 60%),
+             linear-gradient(180deg,#0e1d2f,#12263d);
+  color:#dfe9f4;padding:22px 18px 46px;
+}
+.hero .tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:1px;color:#8fb4d9;border:1px solid rgba(120,170,230,.3);border-radius:99px;padding:2px 10px;background:rgba(47,127,209,.14)}
+.hero h1{font-size:22px;font-weight:650;letter-spacing:.5px;color:#fff;margin:10px 0 4px}
+.hero p{font-size:12.5px;color:#8aa3bb;margin:0;line-height:1.65}
+.hero p b{color:#bcd3e8;font-weight:500}
+
+.wrap{max-width:640px;margin:-26px auto 0;padding:0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:15px 15px}
+.card + .card{margin-top:12px}
+.ct{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--text);margin:0 0 11px}
+.ct::before{content:"";flex:0 0 3px;width:3px;height:13px;border-radius:2px;background:linear-gradient(180deg,#2f7fd1,#1a4f8a)}
+.ct .ct-r{margin-left:auto;font-size:11px;font-weight:400;color:var(--muted-2);white-space:nowrap}
+
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.field:last-child{margin-bottom:0}
+.field label{font-size:12px;color:var(--muted);font-weight:500}
+.field label em{font-style:normal;color:var(--bad)}
+input[type=text],input[type=number],input[type=date],textarea,select{
+  width:100%;border:1px solid #d6dfea;border-radius:var(--r-sm);background:#fbfdff;
+  padding:10px 11px;font-size:15px;outline:none;transition:.15s;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--brand-2);background:#fff;box-shadow:0 0 0 3px rgba(47,127,209,.14)}
+input::placeholder,textarea::placeholder{color:#a7b4c1;font-size:13px}
+textarea{resize:vertical;line-height:1.55}
+
+.date-box{
+  display:flex;align-items:center;gap:10px;background:var(--brand-soft);border:1px solid #cfe1f5;
+  border-radius:var(--r-sm);padding:9px 12px;margin-top:2px;
+}
+.date-box .dk-ico{width:34px;height:34px;flex:0 0 34px;border-radius:9px;background:linear-gradient(145deg,#2f7fd1,#1a4f8a);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;line-height:1.1;text-align:center}
+.date-box b{display:block;font-size:13.5px;color:#173f6e;font-variant-numeric:tabular-nums}
+.date-box span{display:block;font-size:11px;color:#5a7a9c}
+.date-box .db-r{margin-left:auto}
+.mini-btn{border:1px solid #bcd0e6;background:#fff;color:var(--brand);font-size:11.5px;border-radius:99px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.mini-btn:active{background:var(--brand-soft)}
+.exist-tip{display:none;margin-top:8px;font-size:11.5px;color:#0e6b4b;background:#f0faf6;border:1px solid #bfe3d3;border-radius:8px;padding:6px 9px;line-height:1.55}
+.exist-tip.on{display:block}
+
+.sub{margin-top:10px}
+.sub:first-of-type{margin-top:0}
+.sub-t{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:5px}
+.sub-t .sum{margin-left:auto;font-weight:500;color:var(--brand);font-size:11px;font-variant-numeric:tabular-nums}
+.rowline{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.rowline input{min-width:0;padding:8px 9px;font-size:14px}
+.rowline select{padding:8px 4px;font-size:13px;flex:0 0 56px;width:56px}
+.rowline .f-trade{flex:1 1 46%}
+.rowline .f-cnt{flex:0 0 74px;width:74px;text-align:center}
+.rowline .f-mname{flex:1 1 38%}
+.rowline .f-mmodel{flex:1 1 30%}
+.rowline .f-mcount{flex:0 0 58px;width:58px;text-align:center}
+.rowdel{
+  flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:1px solid #e6d3d1;background:#fff5f4;color:var(--bad);
+  font-size:15px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;
+}
+.addrow{
+  width:100%;border:1px dashed #bcd0e6;background:#f7fbff;color:var(--brand);font-size:12.5px;
+  border-radius:8px;padding:6px 0;cursor:pointer;margin-top:2px;
+}
+.addrow:active{background:var(--brand-soft)}
+.work-line input{padding:8px 10px;font-size:14px}
+
+/* 照片留底 */
+.photos{display:flex;flex-wrap:wrap;gap:7px}
+.ph{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#f1f5f9;flex:0 0 64px}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .ph-x{
+  position:absolute;right:2px;top:2px;width:19px;height:19px;border-radius:50%;border:0;
+  background:rgba(16,32,48,.72);color:#fff;font-size:12px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;
+}
+.ph .ph-flag{position:absolute;left:0;right:0;bottom:0;background:rgba(16,32,48,.62);color:#fff;font-size:9px;line-height:1.5;text-align:center;pointer-events:none}
+.ph-add{
+  flex:0 0 64px;width:64px;height:64px;border-radius:8px;border:1px dashed #bcd0e6;background:#f7fbff;color:var(--brand);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10.5px;cursor:pointer;padding:0;line-height:1.3;
+}
+.ph-add i{font-style:normal;font-size:19px;line-height:1}
+.ph-add:active{background:var(--brand-soft)}
+.ph-hint{font-size:11px;color:var(--muted-2);margin-top:6px;line-height:1.55}
+
+/* 底部固定条 */
+.actionbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  display:flex;gap:9px;max-width:640px;margin:0 auto;
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid #d6dfea;background:#fff;color:var(--text);border-radius:10px;
+  padding:11px 14px;font-size:14.5px;font-weight:500;cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-ghost{background:#f4f7fb;color:var(--muted);border-color:#e2e8f0}
+.btn-primary{
+  flex:1;background:linear-gradient(145deg,#2f7fd1,#1a4f8a);color:#fff;border-color:transparent;
+  box-shadow:0 6px 16px -8px rgba(47,127,209,.9);font-weight:600;
+}
+.btn-ok{flex:1;background:linear-gradient(145deg,#22b080,#12855d);color:#fff;border-color:transparent;box-shadow:0 6px 16px -8px rgba(26,155,112,.9);font-weight:600}
+
+/* 提交成功区 */
+.result{display:none;border-color:#bfe3d3;background:linear-gradient(180deg,#f4fcf8,#fff)}
+.result.on{display:block}
+.result .ok-line{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#0e6b4b;font-weight:600;margin-bottom:9px}
+.result .ok-line i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#1a9b70;color:#fff;display:grid;place-items:center;font-size:12px}
+.res-sum{font-size:12.5px;color:#3d6b58;margin:4px 0 4px;display:flex;gap:6px 14px;flex-wrap:wrap}
+.res-sum b{color:#0e6b4b;font-variant-numeric:tabular-nums}
+.res-who{font-size:13px;color:#173f6e;font-weight:600;margin-bottom:6px;line-height:1.55}
+.res-note{font-size:11.5px;color:#5a7a6a;line-height:1.65;margin-top:6px}
+.res-acts{display:flex;gap:8px;margin-top:11px}
+.res-acts .btn{flex:1}
+
+.toast{
+  position:fixed;left:50%;bottom:102px;transform:translate(-50%,14px);opacity:0;pointer-events:none;
+  background:rgba(16,32,48,.92);color:#fff;font-size:13px;padding:9px 16px;border-radius:99px;
+  transition:.2s;z-index:60;max-width:86vw;text-align:center;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.foot-hint{font-size:11px;color:var(--muted-2);text-align:center;padding:16px 10px 4px;line-height:1.7}
+</style>
+<style id="hidePlatformOverlayStyle">
+iframe#miaoda-html-comment,
+iframe[src*="comment.doubao.link"],
+#ccm-global-overlay-container,
+.ccm-global-overlay,
+.ccm-watermark { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="tag">劳务公司日报 · 每天一填 · 提交直达工作台</span>
+  <h1>劳务公司日报填报</h1>
+  <p>先填 <b>劳务公司</b>，再填 <b>队伍</b>（如路基队伍、挡墙队伍）；填今天 <b>各工种人数、机械及型号、完成工作量</b>，<b>拍照留底</b> → 点底部「提交日报」直接传到技术员工作台，<b>不用再发微信</b>。同一公司同一队伍同一天重新提交会覆盖更新。不用注册、不用登录。</p>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <h3 class="ct"><span>① 劳务公司与队伍</span><span class="ct-r">先公司、后队伍</span></h3>
+    <div class="field">
+      <label>劳务公司名称 <em>*</em></label>
+      <input type="text" id="companyName" list="companyList" placeholder="例如：甘肃XX劳务有限公司" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>队伍名称 <em>*</em></label>
+      <input type="text" id="teamName" list="teamList" placeholder="例如：路基队伍 / 挡墙队伍" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>日报日期</label>
+      <input type="date" id="date">
+    </div>
+    <div class="date-box">
+      <div class="dk-ico">日<br>报</div>
+      <div>
+        <b id="dateTxt">—</b>
+        <span id="dateHintTxt">默认今天，可往前补报</span>
+      </div>
+      <span class="db-r"><button type="button" class="mini-btn" id="btnLoadExist">读取已提交</button></span>
+    </div>
+    <div class="exist-tip" id="existTip"></div>
+  </div>
+
+  <div class="card">
+    <h3 class="ct"><span>② 今日施工情况</span><span class="ct-r">按今天实际填写</span></h3>
+
+    <div class="sub">
+      <div class="sub-t"><span>人数（按工种）</span><span class="sum" id="tradesSum"></span></div>
+      <div id="tradeRows"></div>
+      <button type="button" class="addrow" data-add="trade">＋ 添加工种</button>
+    </div>
+
+    <div class="sub">
+      <div class="sub-t"><span>机械（名称 · 型号 · 数量）</span><span class="sum" id="machinesSum"></span></div>
+      <div id="machineRows"></div>
+      <button type="button" class="addrow" data-add="machine">＋ 添加机械</button>
+    </div>
+
+    <div class="sub">
+      <div class="sub-t"><span>完成工作量</span></div>
+      <div class="work-line"><input type="text" id="work" placeholder="如：3#墩柱钢筋绑扎完成 / 挡墙浇筑 120m³"></div>
+    </div>
+
+    <div class="sub">
+      <div class="sub-t"><span>照片留底</span><span class="sum" id="photosSum"></span></div>
+      <div class="photos" id="photoBox"></div>
+      <div class="ph-hint">点「拍照/选照片」直接拍或从相册选，自动压缩后随日报一起上传；技术员在工作台当天就能看到。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="ct"><span>③ 其他备注</span><span class="ct-r">选填</span></h3>
+    <div class="field">
+      <textarea id="other" rows="2" placeholder="例如：材料不到位停工半天、雨雪天气、需协调事项等，没有可不填"></textarea>
+    </div>
+  </div>
+
+  <div class="card result" id="resultCard">
+    <div class="ok-line"><i>✓</i><span>已提交到技术员工作台</span></div>
+    <div class="res-who" id="resWho"></div>
+    <div class="res-sum" id="resSum"></div>
+    <div class="res-note">技术员打开工作台就能在「总览大屏 → 今日劳务队」和「劳务队日报 → 按日期归纳」里看到这条日报，不用再发微信、不用再复制文字。如需更正，直接在这里改完再点一次「提交日报」即可覆盖。</div>
+    <div class="res-acts">
+      <button class="btn btn-ok" id="btnNextTeam">继续填报其他队伍</button>
+      <button class="btn btn-ghost" id="btnEditAgain">返回修改</button>
+    </div>
+  </div>
+
+  <div class="foot-hint">本页只用于填报，不显示任何汇总数据；提交后由技术员在工作台统一查看。<br>每天收工前填一次；同一公司、同一队伍、同一天以最后一次提交为准。</div>
+</div>
+
+<datalist id="companyList"></datalist>
+<datalist id="teamList">
+  <option value="路基队伍"></option><option value="挡墙队伍"></option><option value="桥梁队伍"></option>
+  <option value="桩基队伍"></option><option value="涵洞队伍"></option><option value="路面队伍"></option>
+  <option value="钢筋班"></option><option value="模板班"></option><option value="混凝土班"></option>
+  <option value="综合队伍"></option>
+</datalist>
+
+<div class="actionbar">
+  <button class="btn btn-ghost" id="btnClear">清空</button>
+  <button class="btn btn-primary" id="btnSubmit">提交日报</button>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="photoInput" accept="image/*" multiple hidden>
+
+<script>
+/* ================= 劳务公司日报填报页（v3） =================
+   公司 → 队伍 → 当天（工种人数 / 机械含型号 / 工作量 / 照片留底）
+   → 点「提交日报」：照片压缩后上传云端，日报写入 team_daily 表
+   → 技术员工作台自动拉取、按日期归纳，不需要发微信
+   ============================================================ */
+const CLOUD = {
+  url: 'https://opynigybxmwbabjhmgmp.supabase.co',
+  key: 'sb_publishable_BbGfbJs1rn9770XlQjLX4Q_e9CoumbI',
+  bucket: 'team_photos'
+};
+const LS = 'teamDaily.v3';
+const PH_DB = 'teamDailyPhotos';
+const PH_STORE = 'photos';
+const WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+function $(s, r = document) { return r.querySelector(s); }
+function pad2(n) { return String(n).padStart(2, '0'); }
+function fmtD(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+function parseD(s) { const d = new Date(s + 'T00:00:00'); return isNaN(d) ? null : d; }
+function todayStr() { return fmtD(new Date()); }
+function isoDateOf(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !!parseD(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function cleanInline(s) { return String(s || '').replace(/[\r\n]+/g, ' ').replace(/[｜|]/g, '／').replace(/\s+/g, ' ').trim(); }
+function uid() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function hash(str) { let h = 5381; for (const ch of String(str)) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0; return h.toString(36); }
+function tdId(company, team, date) { return 'td_' + date.replace(/-/g, '') + '_' + hash(company + '|' + team); }
+function photoURL(path) { return `${CLOUD.url}/storage/v1/object/public/${CLOUD.bucket}/${String(path).split('/').map(encodeURIComponent).join('/')}`; }
+let toastT = null;
+function toast(msg, ms) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms || 2600); }
+
+/* ---------- 本机照片暂存（IndexedDB，未提交前不丢） ---------- */
+let PDB = null;
+function pdb() {
+  return new Promise((res, rej) => {
+    if (PDB) return res(PDB);
+    const req = indexedDB.open(PH_DB, 1);
+    req.onupgradeneeded = () => { const db = req.result; if (!db.objectStoreNames.contains(PH_STORE)) db.createObjectStore(PH_STORE, { keyPath: 'id' }); };
+    req.onsuccess = () => { PDB = req.result; res(PDB); };
+    req.onerror = () => rej(req.error);
+  });
+}
+async function phPut(rec) { const db = await pdb(); return new Promise((res, rej) => { const t = db.transaction(PH_STORE, 'readwrite'); t.objectStore(PH_STORE).put(rec); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function phDel(id) { const db = await pdb(); return new Promise((res, rej) => { const t = db.transaction(PH_STORE, 'readwrite'); t.objectStore(PH_STORE).delete(id); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function phAll() { const db = await pdb(); return new Promise((res, rej) => { const r = db.transaction(PH_STORE, 'readonly').objectStore(PH_STORE).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); }); }
+async function phDelByDate(date) {
+  try { const all = await phAll(); for (const p of all) { if (p.date === date) await phDel(p.id); } } catch (e) { }
+}
+
+/* ---------- 表单状态 ---------- */
+const emptyTrade = () => ({ trade: '', count: '' });
+const emptyMachine = () => ({ name: '', model: '', count: '', unit: '台' });
+let form = { company: '', team: '', date: todayStr(), trades: [emptyTrade()], machines: [emptyMachine()], work: '', other: '', photos: [], existing: null };
+let busy = false;
+
+function saveDraft() {
+  try {
+    const copy = {
+      company: form.company, team: form.team, date: form.date, work: form.work, other: form.other,
+      trades: form.trades, machines: form.machines,
+      photos: form.photos.filter(p => p.remote && p.path).map(p => ({ path: p.path, name: p.name || '' }))
+    };
+    localStorage.setItem(LS, JSON.stringify(copy));
+  } catch (e) { }
+}
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(LS); if (!raw) return;
+    const o = JSON.parse(raw); if (!o || typeof o !== 'object') return;
+    if (typeof o.company === 'string') form.company = o.company;
+    if (typeof o.team === 'string') form.team = o.team;
+    if (isoDateOf(o.date)) form.date = o.date;
+    if (typeof o.work === 'string') form.work = o.work;
+    if (typeof o.other === 'string') form.other = o.other;
+    if (Array.isArray(o.trades) && o.trades.length) form.trades = o.trades.map(t => ({ trade: String(t && t.trade || ''), count: String(t && t.count != null ? t.count : '') }));
+    if (Array.isArray(o.machines) && o.machines.length) form.machines = o.machines.map(m => ({ name: String(m && m.name || ''), model: String(m && m.model || ''), count: String(m && m.count != null ? m.count : ''), unit: String(m && m.unit || '台') }));
+    if (Array.isArray(o.photos)) form.photos = o.photos.filter(p => p && p.path).map(p => ({ id: 'r_' + p.path, name: p.name || '', type: 'image/jpeg', url: photoURL(p.path), path: p.path, remote: true }));
+  } catch (e) { }
+}
+
+/* 记住用过的公司和队伍，下次输入时有下拉可选 */
+function rememberName(kind, value) {
+  value = cleanInline(value); if (!value) return;
+  try {
+    const k = 'teamDaily.names.' + kind;
+    const arr = JSON.parse(localStorage.getItem(k) || '[]');
+    if (!arr.includes(value)) { arr.unshift(value); localStorage.setItem(k, JSON.stringify(arr.slice(0, 40))); }
+  } catch (e) { }
+}
+function renderNameList() {
+  try {
+    const cs = JSON.parse(localStorage.getItem('teamDaily.names.company') || '[]');
+    $('#companyList').innerHTML = cs.map(c => `<option value="${esc(c)}"></option>`).join('');
+    const ts = JSON.parse(localStorage.getItem('teamDaily.names.team') || '[]');
+    const base = ['路基队伍', '挡墙队伍', '桥梁队伍', '桩基队伍', '涵洞队伍', '路面队伍', '钢筋班', '模板班', '混凝土班', '综合队伍'];
+    const all = Array.from(new Set([...ts, ...base]));
+    $('#teamList').innerHTML = all.map(c => `<option value="${esc(c)}"></option>`).join('');
+  } catch (e) { }
+}
+
+function renderDateBox() {
+  const d = parseD(form.date);
+  const today = todayStr();
+  if (!d) { $('#dateTxt').textContent = '—'; return; }
+  $('#dateTxt').textContent = `${form.date} ${WD[d.getDay()]}`;
+  const diff = Math.round((d - parseD(today)) / 86400000);
+  let hint = '默认今天，可往前补报';
+  if (diff === 0) hint = '今天 · 收工前提交一次';
+  else if (diff === -1) hint = '昨天（补报）';
+  else if (diff < -1) hint = `${-diff} 天前（补报）`;
+  else if (diff > 0) hint = '未来日期，请确认';
+  $('#dateHintTxt').textContent = hint;
+}
+
+function tradeTotal() {
+  let s = 0, any = false;
+  form.trades.forEach(t => { if (cleanInline(t.trade) && String(t.count).trim() !== '') { s += Number(t.count) || 0; any = true; } });
+  return any ? s : null;
+}
+function machineTotal() {
+  let s = 0, any = false;
+  form.machines.forEach(m => { if (cleanInline(m.name)) { s += Number(m.count) || 1; any = true; } });
+  return any ? s : null;
+}
+
+function renderTradeRows() {
+  $('#tradeRows').innerHTML = form.trades.map((t, j) => `<div class="rowline">
+      <input class="f-trade" type="text" list="tradeList" data-k="trade" data-j="${j}" value="${esc(t.trade)}" placeholder="工种（如 钢筋工）">
+      <input class="f-cnt" type="number" min="0" step="1" inputmode="numeric" data-k="tcount" data-j="${j}" value="${esc(t.count)}" placeholder="人数">
+      <button type="button" class="rowdel" data-del="trade" data-j="${j}" title="删除该工种">×</button>
+    </div>`).join('');
+  const c = tradeTotal();
+  $('#tradesSum').textContent = c !== null ? '合计 ' + c + ' 人' : '';
+}
+function renderMachineRows() {
+  $('#machineRows').innerHTML = form.machines.map((m, j) => `<div class="rowline">
+      <input class="f-mname" type="text" list="machineList" data-k="mname" data-j="${j}" value="${esc(m.name)}" placeholder="名称">
+      <input class="f-mmodel" type="text" data-k="mmodel" data-j="${j}" value="${esc(m.model)}" placeholder="型号">
+      <input class="f-mcount" type="number" min="0" step="1" inputmode="numeric" data-k="mcount" data-j="${j}" value="${esc(m.count)}" placeholder="数量">
+      <select data-k="munit" data-j="${j}" title="单位">${['台', '辆', '套', '组', '部'].map(u => `<option${u === (m.unit || '台') ? ' selected' : ''}>${u}</option>`).join('')}</select>
+      <button type="button" class="rowdel" data-del="machine" data-j="${j}" title="删除该机械">×</button>
+    </div>`).join('');
+  const c = machineTotal();
+  $('#machinesSum').textContent = c !== null ? '合计 ' + c + ' 台' : '';
+}
+function renderPhotos() {
+  const phs = form.photos.map(p => `<div class="ph"><img src="${esc(p.url)}" alt=""><button type="button" class="ph-x" data-del-photo="${esc(p.id)}" title="删除照片">×</button>${p.remote ? '<span class="ph-flag">已上传</span>' : ''}</div>`).join('');
+  $('#photoBox').innerHTML = phs + `<button type="button" class="ph-add" id="btnPickPhoto"><i>＋</i><span>拍照/选照片</span></button>`;
+  $('#photosSum').textContent = form.photos.length ? '已选 ' + form.photos.length + ' 张' : '';
+}
+
+/* ---------- 图片压缩（最大边 1280，JPEG 0.72） ---------- */
+function compressImage(file, maxSide, quality) {
+  return new Promise((resolve) => {
+    let url = '';
+    try { url = URL.createObjectURL(file); } catch (e) { resolve(null); return; }
+    const img = new Image();
+    img.onload = () => {
+      try {
+        let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if (!w || !h) { URL.revokeObjectURL(url); resolve(null); return; }
+        const scale = Math.min(1, maxSide / Math.max(w, h));
+        w = Math.max(1, Math.round(w * scale)); h = Math.max(1, Math.round(h * scale));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const cx = cv.getContext('2d');
+        cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);
+        cx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        cv.toBlob(blob => resolve(blob || null), 'image/jpeg', quality || 0.72);
+      } catch (e) { try { URL.revokeObjectURL(url); } catch (_) { } resolve(null); }
+    };
+    img.onerror = () => { try { URL.revokeObjectURL(url); } catch (_) { } resolve(null); };
+    img.src = url;
+  });
+}
+
+async function loadPhotosForDate() {
+  try {
+    const all = await phAll();
+    const keepRemote = form.photos.filter(p => p.remote);
+    const local = all.filter(p => p.date === form.date && p.blob).map(p => ({ id: p.id, name: p.name || '', type: p.type || 'image/jpeg', url: URL.createObjectURL(p.blob), blob: p.blob, remote: false, date: p.date }));
+    const ids = new Set(keepRemote.map(p => p.id));
+    form.photos = keepRemote.concat(local.filter(p => !ids.has(p.id)));
+  } catch (e) { console.warn('照片暂存读取失败', e); }
+}
+
+/* ---------- 读取云端已提交内容 ---------- */
+async function fetchExisting(silent) {
+  const company = cleanInline($('#companyName').value), team = cleanInline($('#teamName').value);
+  if (!company || !team || !isoDateOf(form.date)) { $('#existTip').classList.remove('on'); form.existing = null; return null; }
+  const id = tdId(company, team, form.date);
+  try {
+    const r = await fetch(`${CLOUD.url}/rest/v1/team_daily?id=eq.${encodeURIComponent(id)}&select=*`, {
+      headers: { 'apikey': CLOUD.key, 'Authorization': 'Bearer ' + CLOUD.key }
+    });
+    if (!r.ok) return null;
+    const rows = await r.json();
+    form.existing = Array.isArray(rows) && rows.length ? rows[0] : null;
+    const tip = $('#existTip');
+    if (form.existing) {
+      tip.textContent = `该队伍 ${form.date} 已提交过（最近提交 ${hms(form.existing.updated_at)}），可点「读取已提交」载入原内容修改；直接提交会覆盖。`;
+      tip.classList.add('on');
+    } else tip.classList.remove('on');
+    return form.existing;
+  } catch (e) { if (!silent) toast('读取失败：网络不通'); return null; }
+}
+function hms(iso) {
+  try { const d = new Date(iso); if (isNaN(d)) return ''; return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; } catch (e) { return ''; }
+}
+async function loadExistingToForm(showToast) {
+  const company = cleanInline($('#companyName').value), team = cleanInline($('#teamName').value);
+  if (!company) { toast('先填写劳务公司名称'); return; }
+  if (!team) { toast('再填写队伍名称'); return; }
+  const row = await fetchExisting(true);
+  if (!row) { toast(`${form.date} 这天还没提交过，直接填写提交即可`); return; }
+  form.trades = Array.isArray(row.trades) && row.trades.length ? row.trades.map(t => ({ trade: String(t.trade || ''), count: String(t.count != null ? t.count : '') })) : [emptyTrade()];
+  form.machines = Array.isArray(row.machines) && row.machines.length ? row.machines.map(m => ({ name: String(m.name || ''), model: String(m.model || ''), count: String(m.count != null ? m.count : ''), unit: String(m.unit || '台') })) : [emptyMachine()];
+  form.work = String(row.work || '');
+  form.other = String(row.other || '');
+  const remote = Array.isArray(row.photos) ? row.photos.filter(p => p && p.path).map(p => ({ id: 'r_' + p.path, name: p.name || '', type: 'image/jpeg', url: photoURL(p.path), path: p.path, remote: true })) : [];
+  // 保留本机还没上传的新照片
+  const pending = form.photos.filter(p => !p.remote);
+  form.photos = remote.concat(pending);
+  $('#work').value = form.work;
+  $('#other').value = form.other;
+  renderTradeRows(); renderMachineRows(); renderPhotos(); saveDraft();
+  $('#resultCard').classList.remove('on');
+  if (showToast) toast('已载入当天已提交内容，改完重新提交即可');
+}
+
+/* ---------- 上传 / 提交 ---------- */
+async function uploadOnePhoto(p, date, baseId, idx) {
+  let blob = p.blob;
+  if (!blob) throw new Error('照片数据丢失，请重新选择');
+  const path = `${date}/${baseId}_${Date.now().toString(36)}${idx}.jpg`;
+  const r = await fetch(`${CLOUD.url}/storage/v1/object/${CLOUD.bucket}/${path}`, {
+    method: 'POST',
+    headers: {
+      'apikey': CLOUD.key, 'Authorization': 'Bearer ' + CLOUD.key,
+      'Content-Type': (blob.type || 'image/jpeg'), 'x-upsert': 'true', 'cache-control': '31536000'
+    },
+    body: blob
+  });
+  if (!r.ok) { let t = ''; try { t = await r.text(); } catch (e) { } throw new Error('照片上传失败 ' + r.status + (t ? ' ' + t.slice(0, 60) : '')); }
+  return path;
+}
+
+function collectPayload() {
+  form.company = cleanInline($('#companyName').value);
+  form.team = cleanInline($('#teamName').value);
+  form.other = $('#other').value;
+  form.work = $('#work').value;
+  if (!form.company) { toast('先填写劳务公司名称'); $('#companyName').focus(); return null; }
+  if (!form.team) { toast('再填写队伍名称（如 路基队伍）'); $('#teamName').focus(); return null; }
+  const d = parseD(form.date); if (!d) { toast('日期不对，请重新选择'); return null; }
+  const trades = [];
+  for (const t of form.trades) {
+    const nm = cleanInline(t.trade), c = String(t.count).trim();
+    if (c !== '' && !nm) { toast('有人数但没填工种名称'); return null; }
+    if (nm && c === '') { toast(`「${nm}」还没填人数`); return null; }
+    if (c !== '' && !/^\d+(\.\d+)?$/.test(c)) { toast(`工种「${nm}」人数只能填数字`); return null; }
+    if (nm && c !== '') trades.push({ trade: nm, count: +c });
+  }
+  const machines = [];
+  for (const m of form.machines) {
+    const nm = cleanInline(m.name), md = cleanInline(m.model);
+    if (String(m.count).trim() !== '' && !nm) { toast('机械填了数量但没填名称'); return null; }
+    if (nm) {
+      let c = String(m.count).trim();
+      if (c === '') c = '1';
+      if (!/^\d+(\.\d+)?$/.test(c)) { toast(`机械「${nm}」数量只能填数字`); return null; }
+      machines.push({ name: nm, model: md, count: +c, unit: m.unit || '台' });
+    }
+  }
+  const work = cleanInline(form.work), other = cleanInline(form.other);
+  if (!trades.length && !machines.length && !work && !form.photos.length && !other) { toast('至少填一项：工种人数 / 机械 / 工作量 / 照片 / 备注'); return null; }
+  if (trades.length > 60 || machines.length > 60) { toast('工种或机械条数过多'); return null; }
+  if (form.photos.length > 12) { toast('照片最多 12 张，多余的请先删掉几张'); return null; }
+  return {
+    id: tdId(form.company, form.team, form.date), company: form.company, team: form.team, date: form.date,
+    trades, machines, work, other
+  };
+}
+
+async function submitDaily() {
+  if (busy) return;
+  const base = collectPayload(); if (!base) return;
+  if (form.existing && form.existing.date === base.date && form.existing.id === base.id) {
+    if (!confirm(`${base.company}「${base.team}」${base.date} 已经提交过，确定用现在的内容覆盖更新？`)) return;
+  }
+  busy = true;
+  const btn = $('#btnSubmit');
+  const oldLabel = btn.textContent;
+  btn.disabled = true;
+  $('#resultCard').classList.remove('on');
+  try {
+    const photos = [];
+    const pending = form.photos.filter(p => !p.remote);
+    const kept = form.photos.filter(p => p.remote && p.path).map(p => ({ path: p.path, name: p.name || '' }));
+    let done = 0;
+    for (const p of pending) {
+      done++;
+      btn.textContent = `上传照片 ${done}/${pending.length}…`;
+      const path = await uploadOnePhoto(p, base.date, base.id, done);
+      photos.push({ path, name: p.name || '' });
+      p.remote = true; p.path = path; p.url = photoURL(path); p.id = 'r_' + path;
+    }
+    const payload = Object.assign({}, base, { photos: kept.concat(photos), updated_at: new Date().toISOString() });
+    btn.textContent = '正在提交…';
+    const r = await fetch(`${CLOUD.url}/rest/v1/team_daily?on_conflict=id`, {
+      method: 'POST',
+      headers: {
+        'apikey': CLOUD.key, 'Authorization': 'Bearer ' + CLOUD.key,
+        'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify(payload)
+    });
+    if (!r.ok) { let t = ''; try { t = await r.text(); } catch (e) { } throw new Error('提交失败 ' + r.status + (t ? '：' + t.slice(0, 80) : '')); }
+    // 成功后：清掉本机暂存的已上传照片，表单保留“已上传”引用，便于当天再改再提交
+    await phDelByDate(base.date);
+    form.existing = payload;
+    rememberName('company', base.company); rememberName('team', base.team); renderNameList();
+    saveDraft(); renderPhotos(); renderTradeRows(); renderMachineRows();
+    const total = base.trades.reduce((a, t) => a + (+t.count || 0), 0);
+    const macN = base.machines.reduce((a, m) => a + (+m.count || 0), 0);
+    $('#resWho').textContent = `${base.company} · ${base.team}　${base.date} ${WD[(parseD(base.date) || new Date()).getDay()]}`;
+    $('#resSum').innerHTML = `<span>合计 <b>${total}</b> 人</span><span>机械 <b>${macN}</b> 台</span><span>照片 <b>${payload.photos.length}</b> 张</span><span>工种 <b>${base.trades.length}</b> 项</span>`;
+    $('#resultCard').classList.add('on');
+    $('#existTip').textContent = `该队伍 ${form.date} 已提交过（最近提交 ${hms(payload.updated_at)}），可点「读取已提交」载入原内容修改；直接提交会覆盖。`;
+    $('#existTip').classList.add('on');
+    setTimeout(() => { $('#resultCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+    toast('已提交，技术员工作台马上能看到');
+  } catch (err) {
+    console.error(err);
+    toast(err.message.slice(0, 80), 3600);
+  } finally {
+    busy = false; btn.disabled = false; btn.textContent = oldLabel;
+  }
+}
+
+/* ---------- 初始化 ---------- */
+async function init() {
+  loadDraft();
+  // 自动切到今天：沿用上一次的工种和机械，清掉昨天的工作量/备注/照片，避免误提交
+  if (form.date !== todayStr()) {
+    const changed = form.date < todayStr();
+    form.date = todayStr();
+    if (changed) { form.work = ''; form.other = ''; form.photos = []; form.existing = null; }
+  }
+  renderNameList();
+  $('#companyName').value = form.company;
+  $('#teamName').value = form.team;
+  $('#date').value = form.date;
+  $('#work').value = form.work;
+  $('#other').value = form.other;
+  renderDateBox();
+  // 保留草稿里的已上传照片引用（仅当日期与草稿一致时；上面已把日期切到今天就一并清掉）
+  const rawDraft = (() => { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } })();
+  if (!rawDraft || rawDraft.date !== form.date) form.photos = [];
+  await loadPhotosForDate();
+  renderTradeRows(); renderMachineRows(); renderPhotos();
+
+  $('#companyName').addEventListener('input', e => { form.company = e.target.value; saveDraft(); });
+  $('#companyName').addEventListener('blur', () => { rememberName('company', e_val('companyName')); renderNameList(); });
+  $('#teamName').addEventListener('input', e => { form.team = e.target.value; saveDraft(); });
+  $('#teamName').addEventListener('blur', () => { rememberName('team', e_val('teamName')); renderNameList(); });
+  $('#work').addEventListener('input', e => { form.work = e.target.value; saveDraft(); });
+  $('#other').addEventListener('input', e => { form.other = e.target.value; saveDraft(); });
+  $('#date').addEventListener('change', async e => {
+    const v = e.target.value;
+    if (!isoDateOf(v)) { e.target.value = form.date; return; }
+    form.date = v; form.existing = null;
+    form.photos = form.photos.filter(p => !p.remote);
+    $('#existTip').classList.remove('on');
+    renderDateBox();
+    await loadPhotosForDate();
+    renderPhotos(); saveDraft();
+    $('#resultCard').classList.remove('on');
+  });
+
+  const rowsBox = $('#tradeRows');
+  rowsBox.addEventListener('input', e => {
+    const t = e.target; if (!t.dataset || t.dataset.k == null) return;
+    const j = +t.dataset.j; let v = t.value;
+    if (t.dataset.k === 'tcount') { v = v.replace(/[^\d.]/g, ''); if (v !== t.value) t.value = v; form.trades[j].count = v; }
+    else form.trades[j].trade = v;
+    const c = tradeTotal(); $('#tradesSum').textContent = c !== null ? '合计 ' + c + ' 人' : '';
+    saveDraft();
+  });
+  rowsBox.addEventListener('click', e => {
+    const del = e.target.closest('[data-del]'); if (!del) return;
+    form.trades.splice(+del.dataset.j, 1); if (!form.trades.length) form.trades.push(emptyTrade());
+    renderTradeRows(); saveDraft();
+  });
+  $('#machineRows').addEventListener('input', e => {
+    const t = e.target; if (!t.dataset || t.dataset.k == null) return;
+    const j = +t.dataset.j; let v = t.value;
+    if (t.dataset.k === 'mcount') { v = v.replace(/[^\d.]/g, ''); if (v !== t.value) t.value = v; form.machines[j].count = v; }
+    else if (t.dataset.k === 'mname') form.machines[j].name = v;
+    else if (t.dataset.k === 'mmodel') form.machines[j].model = v;
+    const c = machineTotal(); $('#machinesSum').textContent = c !== null ? '合计 ' + c + ' 台' : '';
+    saveDraft();
+  });
+  $('#machineRows').addEventListener('change', e => {
+    const t = e.target; if (!t.dataset || t.dataset.k !== 'munit') return;
+    form.machines[+t.dataset.j].unit = t.value; saveDraft();
+  });
+  $('#machineRows').addEventListener('click', e => {
+    const del = e.target.closest('[data-del]'); if (!del) return;
+    form.machines.splice(+del.dataset.j, 1); if (!form.machines.length) form.machines.push(emptyMachine());
+    renderMachineRows(); saveDraft();
+  });
+  document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+    if (busy) return;
+    if (b.dataset.add === 'trade') form.trades.push(emptyTrade()); else form.machines.push(emptyMachine());
+    renderTradeRows(); renderMachineRows(); saveDraft();
+  }));
+  $('#photoBox').addEventListener('click', async e => {
+    if (e.target.closest('#btnPickPhoto')) { if (busy) return; $('#photoInput').value = ''; $('#photoInput').click(); return; }
+    const x = e.target.closest('[data-del-photo]'); if (!x) return;
+    const id = x.dataset.delPhoto;
+    const p = form.photos.find(y => y.id === id); if (!p) return;
+    if (p.remote) { if (!confirm('确定移除这张已上传的照片？重新提交后工作台将不再显示它。')) return; }
+    else { try { await phDel(id); } catch (_) { } }
+    if (p.url && !p.remote) { try { URL.revokeObjectURL(p.url); } catch (_) { } }
+    form.photos = form.photos.filter(y => y.id !== id);
+    renderPhotos(); saveDraft();
+  });
+  $('#photoInput').addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []).filter(f => /^image\//.test(f.type || '') || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name || ''));
+    e.target.value = '';
+    if (!files.length) return;
+    if (form.photos.length + files.length > 12) { toast('照片最多 12 张，请少选几张'); return; }
+    toast(`正在处理 ${files.length} 张照片…`, 5000);
+    let ok = 0;
+    for (const f of files) {
+      const blob = await compressImage(f, 1280, 0.72);
+      if (!blob) { toast(`「${f.name || '照片'}」处理失败，换一张试试`); continue; }
+      const id = uid();
+      try {
+        await phPut({ id, date: form.date, name: f.name || ('照片' + id), type: blob.type || 'image/jpeg', size: blob.size, blob });
+        form.photos.push({ id, name: f.name || '', type: blob.type || 'image/jpeg', url: URL.createObjectURL(blob), blob, remote: false, date: form.date });
+        ok++;
+      } catch (err) { console.error(err); toast('照片暂存失败'); }
+    }
+    renderPhotos(); saveDraft();
+    if (ok) toast(`已选 ${ok} 张照片，提交日报时一起上传`);
+  });
+  $('#btnLoadExist').addEventListener('click', () => loadExistingToForm(true));
+  $('#btnSubmit').addEventListener('click', submitDaily);
+  $('#btnNextTeam').addEventListener('click', () => {
+    // 换队伍/公司继续填：保留公司，清空队伍和当日内容
+    const comp = form.company;
+    form = { company: comp, team: '', date: todayStr(), trades: [emptyTrade()], machines: [emptyMachine()], work: '', other: '', photos: [], existing: null };
+    $('#teamName').value = ''; $('#work').value = ''; $('#other').value = '';
+    $('#date').value = form.date;
+    renderDateBox(); renderTradeRows(); renderMachineRows(); renderPhotos();
+    $('#resultCard').classList.remove('on'); $('#existTip').classList.remove('on');
+    saveDraft();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    $('#teamName').focus();
+  });
+  $('#btnEditAgain').addEventListener('click', () => {
+    $('#resultCard').classList.remove('on');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $('#btnClear').addEventListener('click', async () => {
+    if (busy) return;
+    if (!confirm('清空当前已填内容（公司、队伍、日期保留）？本机还没提交的照片也会清除。')) return;
+    form.trades = [emptyTrade()]; form.machines = [emptyMachine()]; form.work = ''; form.other = '';
+    form.photos.forEach(p => { if (!p.remote && p.url) { try { URL.revokeObjectURL(p.url); } catch (_) { } } });
+    form.photos = form.photos.filter(p => p.remote);
+    $('#work').value = ''; $('#other').value = '';
+    await phDelByDate(form.date);
+    $('#resultCard').classList.remove('on');
+    renderTradeRows(); renderMachineRows(); renderPhotos(); saveDraft(); toast('已清空');
+  });
+
+  // 打开页面时如果已经选好公司+队伍，顺带查一下当天是否已提交
+  if (form.company && form.team) fetchExisting(true);
+}
+function e_val(id) { const el = $('#' + id); return el ? el.value : ''; }
+init();
+</script>
+<datalist id="tradeList">
+  <option value="钢筋工"></option><option value="模板工"></option><option value="混凝土工"></option>
+  <option value="普工"></option><option value="架子工"></option><option value="砌筑工"></option>
+  <option value="抹灰工"></option><option value="防水工"></option><option value="电工"></option>
+  <option value="焊工"></option><option value="机械操作手"></option><option value="司机"></option>
+  <option value="测量工"></option><option value="杂工"></option>
+</datalist>
+<datalist id="machineList">
+  <option value="挖掘机"></option><option value="装载机"></option><option value="推土机"></option>
+  <option value="压路机"></option><option value="平地机"></option><option value="摊铺机"></option>
+  <option value="旋挖钻机"></option><option value="冲击钻机"></option><option value="打桩机"></option>
+  <option value="汽车吊"></option><option value="塔吊"></option><option value="龙门吊"></option>
+  <option value="混凝土泵车"></option><option value="混凝土罐车"></option><option value="自卸车"></option>
+  <option value="洒水车"></option><option value="空压机"></option><option value="发电机"></option>
+  <option value="钢筋切断机"></option><option value="钢筋弯曲机"></option><option value="电焊机"></option>
+  <option value="拌合站"></option><option value="架桥机"></option>
+</datalist>
+<script>
+/* 隐藏渲染平台注入的浮层（右下角角标、评论层） */
+(function () {
+  function hidePlatformOverlay() {
+    try {
+      var list = document.querySelectorAll('iframe#miaoda-html-comment,iframe[src*="comment.doubao.link"],#ccm-global-overlay-container,.ccm-global-overlay,.ccm-watermark');
+      for (var i = 0; i < list.length; i++) { list[i].style.setProperty('display', 'none', 'important'); list[i].style.setProperty('visibility', 'hidden', 'important'); }
+    } catch (e) { }
+  }
+  setInterval(hidePlatformOverlay, 700);
+  try { new MutationObserver(hidePlatformOverlay).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) { }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hidePlatformOverlay); else hidePlatformOverlay();
+})();
+</script>
+</body>
+</html>

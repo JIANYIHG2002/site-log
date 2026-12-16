@@ -429,6 +429,44 @@ iframe[src*="comment.doubao.link"],
   .tr-drow{grid-template-columns:1fr}
   .tr-company-name{font-size:13.5px}
 }
+/* ===== v3 云端日报：工作台 ===== */
+.td-top{border-left:3px solid #1a9b70}
+.td-top-row{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.td-top-txt{flex:1 1 320px;font-size:12.5px;color:var(--muted);line-height:1.7}
+.td-top-txt b{color:#173f6e;font-weight:600}
+.td-top-acts{display:flex;gap:8px;flex-wrap:wrap}
+.td-top-acts a.btn{text-decoration:none}
+.tr-badge.td-badge{color:#0e6b4b;background:#eefaf4;border-color:#bfe3d3}
+.tr-cph{display:inline-block;overflow:hidden;border-radius:8px;border:1px solid var(--line);background:#f1f5f9}
+.tr-cph img{width:100%;height:100%;object-fit:cover;display:block}
+.tr-cph:hover{border-color:var(--brand-2)}
+/* 大屏：今日劳务队 */
+.tdw-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+.tdw-head .ct{margin-bottom:0}
+.tdw-acts{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+.wall .tdw-acts .btn{background:rgba(255,255,255,.07);border-color:rgba(120,170,230,.22);color:#d8e6f4}
+.wall .tdw-acts .btn:hover{background:rgba(255,255,255,.13)}
+.wall .tdw-acts .btn-primary{background:linear-gradient(145deg,#2f7fd1,#1a4f8a);border-color:#1a4f8a;color:#fff}
+.wall .tdw-kpis{display:grid;gap:9px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tdw-k{background:rgba(255,255,255,.045);border:1px solid rgba(120,170,230,.16);border-radius:9px;padding:9px 11px}
+.tdw-k b{display:block;font-size:20px;font-weight:650;color:#fff;line-height:1.25;font-variant-numeric:tabular-nums}
+.tdw-k b small{font-size:11px;font-weight:400;color:#8ba3ba;margin-left:3px}
+.tdw-k span{font-size:11px;color:#8ba3ba}
+.tdw-comps{margin-top:11px;display:flex;flex-direction:column;gap:8px}
+.tdw-comp{background:rgba(255,255,255,.035);border:1px solid rgba(120,170,230,.14);border-radius:9px;padding:8px 11px}
+.tdw-comp-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:#cfe0f1}
+.tdw-comp-h b{color:#fff;font-weight:600}
+.tdw-comp-h .tdw-comp-meta{color:#8ba3ba;font-size:11.5px}
+.tdw-comp-h .spacer{flex:1}
+.tdw-chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;border:1px solid rgba(120,170,230,.22);background:rgba(47,127,209,.14);color:#d8e6f4;border-radius:7px;padding:1px 7px;margin:5px 6px 0 0}
+.tdw-chip b{color:#8fd0ff;font-weight:600}
+.tdw-empty{font-size:12.5px;color:#8ba3ba;line-height:1.75}
+.tdw-empty b{color:#cfe0f1;font-weight:500}
+@media(max-width:680px){
+  .wall .tdw-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .td-top-acts{width:100%}
+  .td-top-acts .btn{flex:1}
+}
 </style>
 </head><body>
 <aside class="sidebar">
@@ -443,7 +481,7 @@ iframe[src*="comment.doubao.link"],
     <button class="nav-btn active" data-view="wall"><i>▤</i>总览大屏</button>
     <button class="nav-btn" data-view="logs"><i>▦</i>日志台账</button>
     <button class="nav-btn" data-view="entry"><i>✎</i>每日录入</button>
-    <button class="nav-btn" data-view="teams"><i>◈</i>劳务队周报</button>
+    <button class="nav-btn" data-view="teams"><i>◈</i>劳务队日报</button>
     <button class="nav-btn" data-view="media"><i>◫</i>影像库</button>
     <button class="nav-btn" data-view="settings"><i>⚙</i>基础设置</button>
   </nav>
@@ -483,6 +521,7 @@ iframe[src*="comment.doubao.link"],
           </div>
         </div>
         <div class="grid g6" id="wallKpis"></div>
+        <div class="card pad mt" id="wallTeamBox"></div>
         <div class="grid g2 mt">
           <div class="card pad"><h3 class="ct">人员投入趋势<span class="ct-r" id="peopleRange">人</span></h3><div class="chart" id="chartPeople"></div></div>
           <div class="card pad"><h3 class="ct">机械台班投入<span class="ct-r" id="machineRange">台班</span></h3><div class="chart" id="chartMachine"></div></div>
@@ -618,10 +657,21 @@ iframe[src*="comment.doubao.link"],
       </div>
     </section>
 
-    <!-- ================= 劳务队周报 ================= -->
+    <!-- ================= 劳务队日报（云端直报 + 周报文字备用） ================= -->
     <section class="view" id="view-teams">
-      <div class="card pad">
-        <h3 class="ct">粘贴劳务公司周报文字<span class="ct-r">可一次粘贴多个公司 / 多个队伍</span></h3>
+      <div class="card pad td-top">
+        <h3 class="ct">劳务队云端日报<span class="ct-r" id="tdSyncState">正在读取…</span></h3>
+        <div class="td-top-row">
+          <div class="td-top-txt">把《劳务队日报填报页》发给各劳务公司（队伍），他们每天在手机上填 <b>公司 → 队伍 → 工种人数 / 机械型号 / 工作量 / 照片留底</b> 并点「提交日报」，这里就会自动按日期归纳汇总，<b>不用发微信、不用粘贴文字</b>。同一公司同一队伍同一天以最后一次提交为准。</div>
+          <div class="td-top-acts">
+            <button type="button" class="btn btn-sm btn-primary" id="btnTdRefresh">刷新云端日报</button>
+            <a class="btn btn-sm" id="lnkTdDaily" href="https://jianyihg2002.github.io/site-log/daily.html" target="_blank" rel="noopener">打开日报填报页</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card pad" style="margin-top:12px">
+        <h3 class="ct">粘贴劳务公司周报文字（备用）<span class="ct-r">可一次粘贴多个公司 / 多个队伍</span></h3>
         <textarea id="teamReportInput" rows="5" placeholder="把各劳务公司（队伍）用《劳务队周报填报页》生成的周报文字整段粘贴到这里，可一次粘多份，例如：
 【劳务队周报】
 公司：甘肃XX劳务有限公司
@@ -1079,6 +1129,8 @@ function normalize(s) {
     r.items.forEach(i => { i.qty = +i.qty || 0; });
   });
   if (!Array.isArray(s.teamReports)) s.teamReports = [];
+  if (!Array.isArray(s.teamDaily)) s.teamDaily = [];
+  s.teamDaily = s.teamDaily.filter(x => x && typeof x === 'object').map(tdNorm).filter(x => x.team && x.date);
   s.teamReports = s.teamReports.filter(t => t && typeof t === 'object').map(t => {
     const company = String(t.company || '').trim();
     const team = String(t.team || '').trim();
@@ -1314,6 +1366,7 @@ function renderWall() {
   } else {
     box.innerHTML = ph.slice(0, 8).map(f => mediaHTML(f.id, f.date + ' ' + (f.name || ''))).join('');
   }
+  if (typeof tdRenderWallBox === 'function') tdRenderWallBox();
 }
 
 /* =========================== 日志台账 =========================== */
@@ -1511,16 +1564,16 @@ function loadRecordToDraft(id) {
 }
 
 /* =========================== 视图切换 =========================== */
-const VIEW_TITLE = { wall: '总览大屏', logs: '日志台账', entry: '每日录入', teams: '劳务队周报', media: '影像库', settings: '基础设置' };
+const VIEW_TITLE = { wall: '总览大屏', logs: '日志台账', entry: '每日录入', teams: '劳务队日报', media: '影像库', settings: '基础设置' };
 function switchView(v) {
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
   $$('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
   $('#tbTitle').textContent = VIEW_TITLE[v] || '';
   const p = state.project;
   updateBranding();
-  if (v === 'wall') renderWall();
+  if (v === 'wall') { renderWall(); tdAutoRefresh(); }
   if (v === 'logs') renderLogs();
-  if (v === 'teams') renderTeams();
+  if (v === 'teams') { renderTeams(); tdAutoRefresh(); }
   if (v === 'media') renderMedia();
   if (v === 'settings') renderSettings();
   if (v === 'entry') { if (!draft) newDraft(); }
@@ -2608,6 +2661,7 @@ function trMachinesChips(d) {
 
 function trReportStats(r) {
   let total = 0, countDays = 0, filled = 0, peak = 0, machineDays = 0, workItems = 0, photoNotes = 0;
+  let photos = (r.photos || []).length;
   (r.days || []).forEach(d => {
     const c = trDayCount(d);
     if (c !== null) { total += c; countDays++; if (c > peak) peak = c; }
@@ -2615,8 +2669,9 @@ function trReportStats(r) {
     (d.machines || []).forEach(m => { machineDays += (+m.count || 0); });
     if (d.work) workItems++;
     if (d.photoNote) photoNotes += d.photoNote;
+    if (Array.isArray(d.cloudPhotos)) photos += d.cloudPhotos.length;
   });
-  return { total, countDays, filled, peak, machineDays, workItems, photoNotes, photos: (r.photos || []).length, avg: countDays ? total / countDays : 0 };
+  return { total, countDays, filled, peak, machineDays, workItems, photoNotes, photos, avg: countDays ? total / countDays : 0 };
 }
 function trFmt1(n) { return (Math.round((Number(n) || 0) * 10) / 10).toLocaleString('zh-CN'); }
 
@@ -2638,10 +2693,167 @@ function trPhotosHTML(r, date) {
   return ph.map(p => `<span class="tr-ph">${mediaHTML(p.id, '')}<button type="button" class="tr-ph-del" data-del-photo="${esc(p.id)}" data-report="${esc(r.id)}" title="删除照片">×</button></span>`).join('');
 }
 
+/* =========================== 劳务队云端日报（v3：填报页直报云端 → 工作台自动拉取按日期归纳） =========================== */
+let tdLoading = false;
+let tdLastFetch = 0;
+let tdLastErr = '';
+
+function tdNorm(row) {
+  row = row || {};
+  const trades = Array.isArray(row.trades) ? row.trades.filter(x => x && String(x.trade || '').trim()).map(x => ({ trade: String(x.trade).trim(), count: +x.count || 0 })) : [];
+  const machines = Array.isArray(row.machines) ? row.machines.filter(x => x && (String(x.name || '').trim() || String(x.model || '').trim())).map(x => ({ name: String(x.name || '').trim(), model: String(x.model || '').trim(), count: +x.count || 0, unit: String(x.unit || '台') })) : [];
+  const photos = Array.isArray(row.photos) ? row.photos.filter(p => p && p.path).map(p => ({ path: String(p.path), name: String(p.name || '') })) : [];
+  return {
+    id: String(row.id || ''),
+    company: String(row.company || '').trim(),
+    team: String(row.team || '').trim(),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(row.date || '')) ? String(row.date) : '',
+    trades, machines,
+    work: String(row.work || '').trim(),
+    photos,
+    other: String(row.other || '').trim(),
+    updatedAt: String(row.updated_at || row.updatedAt || '')
+  };
+}
+function tdPhotoURL(path) {
+  const base = String((typeof cloud !== 'undefined' && cloud.url) || CLOUD_DEFAULT_URL || '').replace(/\/$/, '');
+  return base + '/storage/v1/object/public/team_photos/' + String(path || '').split('/').map(encodeURIComponent).join('/');
+}
+function tdFmtTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso); if (isNaN(d)) return '';
+  return `${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+function tdDayOf(row) {
+  return {
+    date: row.date, trades: row.trades || [], legacyCount: null, machines: row.machines || [],
+    work: row.work || '', photoNote: (row.photos || []).length,
+    cloudPhotos: row.photos || [], updatedAt: row.updatedAt || '', other: row.other || ''
+  };
+}
+/* 云端日报（一天一条）按 公司+队伍+周 合成周报对象，接入现有「按日期 / 按周」两套视图 */
+function tdBuildReports() {
+  const map = new Map();
+  (state.teamDaily || []).forEach(row => {
+    if (!row.date || !row.team) return;
+    const ws = trMondayOf(row.date);
+    const key = (row.company || '') + '|' + row.team + '|' + ws;
+    let rep = map.get(key);
+    if (!rep) {
+      rep = { kind: 'teamReport', id: trId(row.company, row.team, ws), company: row.company, team: row.team, weekStart: ws, weekEnd: trAddDate(ws, 6), days: [], photos: [], other: '', raw: '', updatedAt: '', _cloud: true, _cloudDays: 0 };
+      map.set(key, rep);
+    }
+    rep.days.push(tdDayOf(row));
+    rep._cloudDays++;
+    if ((row.updatedAt || '') > (rep.updatedAt || '')) rep.updatedAt = row.updatedAt || '';
+  });
+  return [...map.values()].map(rep => { rep.days.sort((a, b) => a.date.localeCompare(b.date)); return rep; });
+}
+/* 本地粘贴的周报文字 + 云端日报 合并：同一公司同一队伍同一周，云端日报按天覆盖本地同一天 */
+function allTeamReports() {
+  const local = state.teamReports || [];
+  const byId = new Map(local.map(r => [r.id, r]));
+  tdBuildReports().forEach(cr => {
+    const lr = byId.get(cr.id);
+    if (!lr) { byId.set(cr.id, cr); return; }
+    const cloudDates = new Set(cr.days.map(d => d.date));
+    const localOnly = (lr.days || []).filter(d => !cloudDates.has(d.date));
+    byId.set(cr.id, Object.assign({}, lr, {
+      days: localOnly.concat(cr.days).sort((a, b) => a.date.localeCompare(b.date)),
+      _cloud: true, _cloudDays: cr._cloudDays, _local: true, updatedAt: cr.updatedAt || lr.updatedAt || ''
+    }));
+  });
+  return [...byId.values()];
+}
+function tdHasLocal(id) { return (state.teamReports || []).some(x => x.id === id); }
+function tdCloudPhotosHTML(d) {
+  if (!Array.isArray(d.cloudPhotos) || !d.cloudPhotos.length) return '';
+  return d.cloudPhotos.map(p => {
+    const u = tdPhotoURL(p.path);
+    return `<a class="tr-ph tr-cph" href="${esc(u)}" target="_blank" rel="noopener" title="点击查看大图"><img src="${esc(u)}" loading="lazy" alt=""></a>`;
+  }).join('');
+}
+
+async function tdFetch(silent) {
+  if (tdLoading) return;
+  tdLoading = true; updateTdStatus('loading');
+  try {
+    const base = String((typeof cloud !== 'undefined' && cloud.url) || CLOUD_DEFAULT_URL || '').replace(/\/$/, '');
+    const key = (typeof cloud !== 'undefined' && cloud.key) || CLOUD_DEFAULT_KEY;
+    const r = await fetch(`${base}/rest/v1/team_daily?select=*&order=date.desc&limit=3000`, { headers: { 'apikey': key, 'Authorization': 'Bearer ' + key } });
+    if (!r.ok) { let t = ''; try { t = await r.text(); } catch (e) { } throw new Error('读取失败 ' + r.status + (t ? ' ' + t.slice(0, 60) : '')); }
+    const rows = await r.json();
+    state.teamDaily = (Array.isArray(rows) ? rows : []).map(tdNorm).filter(x => x.team && x.date);
+    tdLastFetch = Date.now(); tdLastErr = ''; tdLoading = false;
+    persist(true);
+    renderTeams(); renderWall(); updateBranding();
+    updateTdStatus('ok');
+    if (!silent) toast(`已刷新：云端日报 ${state.teamDaily.length} 条`);
+  } catch (err) {
+    tdLastErr = (err && err.message) || '网络异常'; tdLoading = false;
+    updateTdStatus('err');
+    console.warn('云端日报拉取失败', err);
+    if (!silent) toast('读取云端日报失败：' + tdLastErr.slice(0, 50));
+  } finally { tdLoading = false; }
+}
+function tdAutoRefresh() {
+  if (tdLoading) return;
+  if (Date.now() - tdLastFetch < 20000) return;
+  tdFetch(true);
+}
+function updateTdStatus(kind) {
+  const el = $('#tdSyncState');
+  if (!el) return;
+  el.classList.remove('td-sync-ok', 'td-sync-err');
+  if (kind === 'loading' || tdLoading) { el.textContent = '正在读取云端…'; }
+  else if (kind === 'err' || tdLastErr) { el.textContent = '读取失败：' + tdLastErr.slice(0, 30); el.classList.add('td-sync-err'); }
+  else if (tdLastFetch) { el.textContent = `共 ${(state.teamDaily || []).length} 条日报 · 已更新 ${new Date(tdLastFetch).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`; el.classList.add('td-sync-ok'); }
+  else if ((state.teamDaily || []).length) { el.textContent = `共 ${state.teamDaily.length} 条日报（本机缓存）`; }
+  else { el.textContent = '点右侧「刷新云端日报」获取最新'; }
+}
+
+/* 总览大屏：今日劳务队卡片 */
+function tdRenderWallBox() {
+  const box = $('#wallTeamBox'); if (!box) return;
+  const all = state.teamDaily || [];
+  const today = todayStr();
+  let date = today, rows = all.filter(r => r.date === today);
+  if (!rows.length && all.length) { date = all.map(r => r.date).sort().pop(); rows = all.filter(r => r.date === date); }
+  const dateTxt = date ? (date === today ? '今天 ' + date.slice(5) : '最近提交 ' + date.slice(5)) : '';
+  const head = `<div class="tdw-head"><h3 class="ct">今日劳务队 · 云端直报</h3><span style="font-size:11.5px;color:#8ba3ba">${esc(dateTxt)}</span><div class="tdw-acts"><button type="button" class="btn btn-sm" id="btnWallTdRefresh">刷新</button><button type="button" class="btn btn-sm btn-primary" id="btnWallToTeams">查看当日明细</button></div></div>`;
+  if (!rows.length) {
+    box.innerHTML = head + `<div class="tdw-empty">今天还没有劳务队提交日报。把《劳务队日报填报页》发给各劳务公司（队伍），他们每天提交后这里会自动显示 <b>今日在场人数 / 队伍 / 机械 / 照片</b>，不用再发微信统计。</div>`;
+    return;
+  }
+  const comps = new Map(); let people = 0, macs = 0, photos = 0;
+  rows.forEach(r => {
+    people += (r.trades || []).reduce((a, t) => a + (+t.count || 0), 0);
+    macs += (r.machines || []).reduce((a, m) => a + (+m.count || 1), 0);
+    photos += (r.photos || []).length;
+    const k = r.company || '未填劳务公司';
+    if (!comps.has(k)) comps.set(k, []);
+    comps.get(k).push(r);
+  });
+  const kpis = [['劳务公司', comps.size, '家'], ['在场队伍', rows.length, '支'], ['合计人数', people, '人'], ['机械', macs, '台'], ['照片留底', photos, '张']];
+  const kHTML = `<div class="tdw-kpis">${kpis.map(k => `<div class="tdw-k"><b>${nf(k[1])}<small>${k[2]}</small></b><span>${k[0]}</span></div>`).join('')}</div>`;
+  const cHTML = `<div class="tdw-comps">${[...comps.entries()].sort((a, b) => a[0].localeCompare(b[0], 'zh-CN')).map(([comp, list]) => {
+    let cp = 0, cm = 0;
+    list.forEach(r => { cp += (r.trades || []).reduce((a, t) => a + (+t.count || 0), 0); cm += (r.machines || []).reduce((a, m) => a + (+m.count || 1), 0); });
+    const lastT = list.map(r => r.updatedAt || '').sort().pop();
+    return `<div class="tdw-comp"><div class="tdw-comp-h"><b>${esc(comp)}</b><span class="tdw-comp-meta">${list.length} 支队伍 · ${nf(cp)} 人 · 机械 ${nf(cm)} 台</span><span class="spacer"></span><span class="tdw-comp-meta">${esc(tdFmtTime(lastT))}</span></div><div>${list.slice().sort((a, b) => a.team.localeCompare(b.team, 'zh-CN')).map(r => {
+      const p = (r.trades || []).reduce((a, t) => a + (+t.count || 0), 0);
+      const m = (r.machines || []).reduce((a, x) => a + (+x.count || 1), 0);
+      return `<span class="tdw-chip">${esc(r.team)}<b>${nf(p)}人</b>${m ? `<b>· ${nf(m)}台</b>` : ''}${(r.photos || []).length ? `<b>· ${r.photos.length}张</b>` : ''}</span>`;
+    }).join('')}</div></div>`;
+  }).join('')}</div>`;
+  box.innerHTML = head + kHTML + cHTML;
+}
+
 /* =========================== 渲染入口 =========================== */
 function renderTeams() {
   const compSel = $('#trCompany'); if (!compSel) return;
-  const all = state.teamReports || [];
+  updateTdStatus();
+  const all = allTeamReports();
   const companies = [...new Set(all.map(r => r.company || '').filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
   const hasNone = all.some(r => !r.company);
   if (trCompanySel === '__none__' && !hasNone) trCompanySel = '';
@@ -2682,7 +2894,7 @@ function renderTeamsByDate(base) {
     dsel.innerHTML = `<option value="">暂无日期</option>`;
     kpiBox.innerHTML = `<div class="stat"><b>0<small> 家</small></b><span>当日劳务公司</span></div><div class="stat"><b>0<small> 支</small></b><span>当日在场队伍</span></div><div class="stat"><b>0<small> 人</small></b><span>当日合计人数</span></div><div class="stat"><b>0<small> 台</small></b><span>当日机械台数</span></div><div class="stat"><b>0<small> 张</small></b><span>照片留底</span></div>`;
     tradeBox.innerHTML = `<span class="hint">暂无数据</span>`; totalEl.textContent = '';
-    box.innerHTML = `<div class="card pad" style="margin-top:13px"><div class="tr-empty">还没有劳务公司周报。把《劳务队周报填报页》发给各劳务公司（队伍）：每周填一次（公司 → 队伍 → 每天各工种人数、机械及型号、工作量、照片留底）→ 生成文字发你微信 → 回到上方整段粘贴 → 这里就会按日期逐日归纳各公司、各队伍的情况。</div></div>`;
+    box.innerHTML = `<div class="card pad" style="margin-top:13px"><div class="tr-empty">还没有劳务队日报。把《劳务队日报填报页》发给各劳务公司（队伍）：每天在手机上填（公司 → 队伍 → 工种人数、机械及型号、工作量、照片留底）→ 点「提交日报」直接传到云端 → 这里就会自动按日期逐日归纳各公司、各队伍的情况，不用再发微信。也可以在上方粘贴《劳务队周报填报页》生成的周报文字（备用）。</div></div>`;
     return;
   }
   const today = todayStr();
@@ -2695,6 +2907,7 @@ function renderTeamsByDate(base) {
     comps.add(r.company || '未填公司');
     const c = trDayCount(d); if (c !== null) total += c;
     (d.machines || []).forEach(m => { macs += (+m.count || 0); });
+    if (Array.isArray(d.cloudPhotos)) { attached += d.cloudPhotos.length; return; }
     if (d.photoNote) photoNotes += d.photoNote;
     attached += (r.photos || []).filter(p => p.date === trDateSel && mediaCache.has(p.id)).length;
   });
@@ -2731,15 +2944,20 @@ function renderTeamsByDate(base) {
 
 function trDayCardHTML(r, d) {
   const date = d.date, cnt = trDayCount(d);
-  const phCount = (r.photos || []).filter(p => p.date === date && mediaCache.has(p.id)).length;
-  const photos = trPhotosHTML(r, date);
-  const needNote = d.photoNote && phCount < d.photoNote;
+  const isCloud = Array.isArray(d.cloudPhotos);
+  const phCount = isCloud ? d.cloudPhotos.length : (r.photos || []).filter(p => p.date === date && mediaCache.has(p.id)).length;
+  const photos = isCloud ? tdCloudPhotosHTML(d) : trPhotosHTML(r, date);
+  const needNote = !isCloud && d.photoNote && phCount < d.photoNote;
+  const hasLocal = tdHasLocal(r.id);
+  const tag = isCloud
+    ? `云端直报${d.updatedAt ? ' · ' + tdFmtTime(d.updatedAt) + ' 提交' : ''}`
+    : `${r.weekStart.slice(5)} ~ ${r.weekEnd.slice(5)} 本周周报`;
   return `<div class="card pad tr-card tr-daycard">
     <div class="tr-head">
-      <div><b class="tr-team">${esc(r.team)}</b><span class="tr-week-tag">${r.weekStart.slice(5)} ~ ${r.weekEnd.slice(5)} 本周周报</span></div>
+      <div><b class="tr-team">${esc(r.team)}</b><span class="tr-week-tag">${esc(tag)}</span></div>
       <span class="spacer"></span>
-      <button type="button" class="btn btn-sm" data-add-photos="${esc(r.id)}" data-date="${date}">＋ 照片留底</button>
-      <button type="button" class="btn btn-sm btn-danger" data-del-report="${esc(r.id)}" title="删除该队伍本周整份周报">删周报</button>
+      ${isCloud ? `<span class="tr-badge td-badge">${phCount ? '照片 ' + phCount + ' 张' : '日报直报'}</span>` : `<button type="button" class="btn btn-sm" data-add-photos="${esc(r.id)}" data-date="${date}">＋ 照片留底</button>`}
+      ${hasLocal ? `<button type="button" class="btn btn-sm btn-danger" data-del-report="${esc(r.id)}" title="删除本地粘贴的周报">删周报</button>` : ''}
     </div>
     <div class="tr-drow">
       <div class="tr-dbox"><span class="dt">当日人数（按工种）</span><div class="big">${cnt !== null ? nf(cnt) + ' <small>人</small>' : '—'}</div><div class="tr-chips">${trTradesChips(d)}</div></div>
@@ -2748,7 +2966,7 @@ function trDayCardHTML(r, d) {
     <div class="tr-workline"><em>完成工作量</em>${d.work ? esc(d.work) : '<span class="hint">未填</span>'}</div>
     ${(photos || needNote) ? `<div class="tr-photos">${photos}${needNote ? `<button type="button" class="tr-ph-add" data-add-photos="${esc(r.id)}" data-date="${date}"><i>＋</i><span>补传照片</span></button>` : ''}</div>` : ''}
     ${needNote ? `<div class="tr-phnote">队伍报备了 ${d.photoNote} 张照片（微信里应该发给你了），已留底 ${phCount} 张；剩余的点「补传照片」存进来。</div>` : ''}
-    ${r.other ? `<div class="tr-other"><b>本周其他备注：</b>${esc(r.other)}</div>` : ''}
+    ${isCloud ? (d.other ? `<div class="tr-other"><b>当日备注：</b>${esc(d.other)}</div>` : '') : (r.other ? `<div class="tr-other"><b>本周其他备注：</b>${esc(r.other)}</div>` : '')}
   </div>`;
 }
 
@@ -2815,10 +3033,10 @@ function renderTeamsByWeek(base, weeks) {
     const details = (r.days || []).filter(trDayHas).map(d => trDayDetailHTML(r, d)).join('');
     return `<div class="card pad tr-card">
       <div class="tr-head">
-        <div><b class="tr-team">${esc(r.team)}</b>${r.company ? `<span class="tr-badge tr-company-badge">${esc(r.company)}</span>` : ''}<span class="tr-week-tag">${r.weekStart} ~ ${r.weekEnd}（${weekOf(r.weekStart)}~${weekOf(r.weekEnd)}）</span></div>
+        <div><b class="tr-team">${esc(r.team)}</b>${r.company ? `<span class="tr-badge tr-company-badge">${esc(r.company)}</span>` : ''}<span class="tr-week-tag">${r.weekStart} ~ ${r.weekEnd}（${weekOf(r.weekStart)}~${weekOf(r.weekEnd)}）</span>${r._cloud ? `<span class="tr-badge td-badge">云端直报 ${r._cloudDays || 1} 天</span>` : ''}</div>
         <span class="spacer"></span>
         <span class="tr-badge">已填 ${st.filled}/7 天${st.photos ? ' · 照片 ' + st.photos + ' 张' : ''}</span>
-        <button type="button" class="btn btn-sm btn-danger" data-del-report="${esc(r.id)}">删除</button>
+        ${tdHasLocal(r.id) ? `<button type="button" class="btn btn-sm btn-danger" data-del-report="${esc(r.id)}">删除</button>` : ''}
       </div>
       <div class="tr-metrics">
         <div><span>合计人·天</span><b>${nf(st.total)}</b></div>
@@ -2836,21 +3054,24 @@ function renderTeamsByWeek(base, weeks) {
 
 function trDayDetailHTML(r, d) {
   const cnt = trDayCount(d);
-  const phCount = (r.photos || []).filter(p => p.date === d.date && mediaCache.has(p.id)).length;
-  const photos = trPhotosHTML(r, d.date);
+  const isCloud = Array.isArray(d.cloudPhotos);
+  const phCount = isCloud ? d.cloudPhotos.length : (r.photos || []).filter(p => p.date === d.date && mediaCache.has(p.id)).length;
+  const photos = isCloud ? tdCloudPhotosHTML(d) : trPhotosHTML(r, d.date);
+  const needNote = !isCloud && d.photoNote && phCount < d.photoNote;
   return `<div class="tr-detail">
-    <div class="tr-dd-h"><b>${d.date.slice(5)} ${weekOf(d.date)}</b>${cnt !== null ? `<span>合计 ${nf(cnt)} 人</span>` : ''}<span class="spacer"></span><button type="button" class="btn btn-sm tr-mini" data-add-photos="${esc(r.id)}" data-date="${d.date}">＋ 照片留底</button></div>
+    <div class="tr-dd-h"><b>${d.date.slice(5)} ${weekOf(d.date)}</b>${cnt !== null ? `<span>合计 ${nf(cnt)} 人</span>` : ''}${isCloud ? `<span class="tr-badge td-badge">云端直报</span>` : ''}<span class="spacer"></span>${isCloud ? '' : `<button type="button" class="btn btn-sm tr-mini" data-add-photos="${esc(r.id)}" data-date="${d.date}">＋ 照片留底</button>`}</div>
     <div class="tr-dd-line"><em>工种人数</em><div class="tr-chips">${trTradesChips(d)}</div></div>
     <div class="tr-dd-line"><em>机械</em><div class="tr-chips">${trMachinesChips(d)}</div></div>
     ${d.work ? `<div class="tr-dd-line"><em>工作量</em><span class="tr-worktxt">${esc(d.work)}</span></div>` : ''}
-    ${(photos || (d.photoNote && phCount < d.photoNote)) ? `<div class="tr-photos">${photos}${(d.photoNote && phCount < d.photoNote) ? `<button type="button" class="tr-ph-add" data-add-photos="${esc(r.id)}" data-date="${d.date}"><i>＋</i><span>补传照片</span></button>` : ''}</div>` : ''}
-    ${(d.photoNote && phCount < d.photoNote) ? `<div class="tr-phnote">队伍报备照片 ${d.photoNote} 张（微信查收），已留底 ${phCount} 张。</div>` : ''}
+    ${isCloud && d.other ? `<div class="tr-dd-line"><em>备注</em><span class="tr-worktxt">${esc(d.other)}</span></div>` : ''}
+    ${(photos || needNote) ? `<div class="tr-photos">${photos}${needNote ? `<button type="button" class="tr-ph-add" data-add-photos="${esc(r.id)}" data-date="${d.date}"><i>＋</i><span>补传照片</span></button>` : ''}</div>` : ''}
+    ${needNote ? `<div class="tr-phnote">队伍报备照片 ${d.photoNote} 张（微信查收），已留底 ${phCount} 张。</div>` : ''}
   </div>`;
 }
 
 /* =========================== 导出 CSV =========================== */
 function exportTeamCSV() {
-  const all = state.teamReports || [];
+  const all = allTeamReports();
   let list = all.filter(r => !trCompanySel || (trCompanySel === '__none__' ? !r.company : r.company === trCompanySel));
   if (trMode === 'week' && trWeekSel && trWeekSel !== 'all') list = list.filter(r => r.weekStart === trWeekSel);
   if (!list.length) { toast('没有可导出的周报'); return; }
@@ -2863,8 +3084,8 @@ function exportTeamCSV() {
       const tradesText = (d.trades || []).length ? d.trades.map(t => `${t.trade}${nf(t.count)}人`).join('、') : '';
       const macsText = (d.machines || []).map(m => `${m.name}${m.model ? ' ' + m.model : ''} ${nf(m.count)}${m.unit || '台'}`).join('、');
       const cnt = trDayCount(d);
-      const att = (r.photos || []).filter(p => p.date === d.date).length;
-      rows.push([r.company || '', r.team, r.weekStart, r.weekEnd, d.date, weekOf(d.date), tradesText, cnt === null ? '' : nf(cnt), macsText, d.work || '', att, d.photoNote || '', r.other || '']);
+      const att = Array.isArray(d.cloudPhotos) ? d.cloudPhotos.length : (r.photos || []).filter(p => p.date === d.date).length;
+      rows.push([r.company || '', r.team, r.weekStart, r.weekEnd, d.date, weekOf(d.date), tradesText, cnt === null ? '' : nf(cnt), macsText, d.work || '', att, d.photoNote || '', Array.isArray(d.cloudPhotos) ? (d.other || r.other || '') : (r.other || '')]);
     });
   });
   const csv = [head, ...rows].map(row => row.map(c => `"${String(c == null ? '' : c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
@@ -2874,7 +3095,13 @@ function exportTeamCSV() {
 
 /* =========================== 事件绑定 =========================== */
 function trDelReport(id) {
-  const r = state.teamReports.find(x => x.id === id); if (!r) return;
+  const r = state.teamReports.find(x => x.id === id);
+  if (!r) {
+    if ((state.teamDaily || []).some(x => trId(x.company, x.team, trMondayOf(x.date)) === id)) {
+      toast('云端直报的日报工作台不能删除；如需更正，让队伍在填报页重新提交同一天即可覆盖');
+    }
+    return;
+  }
   if (!confirm(`确定删除「${r.company ? r.company + ' · ' : ''}${r.team}」${r.weekStart} ~ ${r.weekEnd} 的周报？删除后不可恢复。`)) return;
   state.teamReports = state.teamReports.filter(x => x.id !== id);
   persist(); renderAll(); toast('已删除该周报');
@@ -2966,6 +3193,23 @@ function bindTeams() {
     persist(); renderAll(); updateStoreInfo();
     toast(`已为 ${ctx.date} 留底 ${ok} 张照片`);
   });
+
+  /* 云端日报：刷新 / 大屏快捷按钮 / 回到页面自动刷新 */
+  const tdRefreshBtn = $('#btnTdRefresh');
+  if (tdRefreshBtn) tdRefreshBtn.addEventListener('click', () => tdFetch(false));
+  const wallBox = $('#wallTeamBox');
+  if (wallBox) wallBox.addEventListener('click', e => {
+    if (e.target.closest('#btnWallTdRefresh')) { tdFetch(false); return; }
+    if (e.target.closest('#btnWallToTeams')) { switchView('teams'); return; }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (document.querySelector('#view-teams.active') || document.querySelector('#view-wall.active')) tdAutoRefresh();
+  });
+  setInterval(() => {
+    if (document.hidden) return;
+    if (document.querySelector('#view-teams.active') || document.querySelector('#view-wall.active')) tdAutoRefresh();
+  }, 60000);
 }
 async function init() {
   loadState();
@@ -2979,11 +3223,13 @@ async function init() {
   renderRows('teams');
   loadMedia().then(() => { renderAll(); updateStoreInfo(); });
   cloudBootstrap();
+  updateTdStatus();
+  setTimeout(() => tdFetch(true), 300);
   $('#saveState').textContent = '已保存';
 }
 function updateBranding() {
   $('#brandProject').textContent = state.project.name || '未命名项目';
-  $('#tbSub').textContent = `${state.project.name || '未命名项目'}${state.project.phase ? ' · ' + state.project.phase : ''}　|　共 ${state.records.length} 天记录${state.teamReports && state.teamReports.length ? ' · 周报 ' + state.teamReports.length + ' 份' : ''}`;
+  $('#tbSub').textContent = `${state.project.name || '未命名项目'}${state.project.phase ? ' · ' + state.project.phase : ''}　|　共 ${state.records.length} 天记录${state.teamReports && state.teamReports.length ? ' · 周报 ' + state.teamReports.length + ' 份' : ''}${state.teamDaily && state.teamDaily.length ? ' · 云端日报 ' + state.teamDaily.length + ' 条' : ''}`;
 }
 init();
 </script>
