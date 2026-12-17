@@ -657,7 +657,7 @@ iframe[src*="comment.doubao.link"],
       </div>
     </section>
 
-    <!-- ================= 劳务队日报（云端直报 + 周报文字备用） ================= -->
+    <!-- ================= 劳务队日报（云端直报 → 工作台按日期归纳） ================= -->
     <section class="view" id="view-teams">
       <div class="card pad td-top">
         <h3 class="ct">劳务队云端日报<span class="ct-r" id="tdSyncState">正在读取…</span></h3>
@@ -665,39 +665,37 @@ iframe[src*="comment.doubao.link"],
           <div class="td-top-txt">把《劳务队日报填报页》发给各劳务公司（队伍），他们每天在手机上填 <b>公司 → 队伍 → 工种人数 / 机械型号 / 工作量 / 照片留底</b> 并点「提交日报」，这里就会自动按日期归纳汇总，<b>不用发微信、不用粘贴文字</b>。同一公司同一队伍同一天以最后一次提交为准。</div>
           <div class="td-top-acts">
             <button type="button" class="btn btn-sm btn-primary" id="btnTdRefresh">刷新云端日报</button>
+            <button type="button" class="btn btn-sm" id="btnManageRoster">管理填报页</button>
             <a class="btn btn-sm" id="lnkTdDaily" href="https://jianyihg2002.github.io/site-log/daily.html" target="_blank" rel="noopener">打开日报填报页</a>
           </div>
         </div>
       </div>
 
-      <div class="card pad" style="margin-top:12px">
-        <h3 class="ct">粘贴劳务公司周报文字（备用）<span class="ct-r">可一次粘贴多个公司 / 多个队伍</span></h3>
-        <textarea id="teamReportInput" rows="5" placeholder="把各劳务公司（队伍）用《劳务队周报填报页》生成的周报文字整段粘贴到这里，可一次粘多份，例如：
-【劳务队周报】
-公司：甘肃XX劳务有限公司
-队伍：路基队伍
-周次：2026-12-14 ~ 2026-12-20
-2026-12-14 周一｜人数:钢筋工4人、模板工6人、普工8人｜机械:挖掘机 PC220 2台、罐车 12m³ 1辆｜工作量:路基填筑 800m³｜照片:2张
-其他：无
-【/劳务队周报】"></textarea>
-        <div class="row mt-s">
-          <button class="btn btn-primary btn-sm" id="btnTeamParse">解析并汇总</button>
-          <button class="btn btn-sm" id="btnTeamClearInput">清空输入框</button>
-          <span class="hint">把《劳务队周报填报页》发给各劳务公司/队伍，每周填一次（公司、队伍、每天各工种人数、机械型号、工作量、拍照留底）→ 生成文字发你微信 → 整段粘贴到这里。同一公司同一队伍同一周重复粘贴会自动覆盖更新；微信里发来的照片点各日期卡片上的「＋ 照片留底」存进工作台。</span>
+      <!-- ===== 填报页管理（v3.2）：管理劳务公司/队伍名册与公告，保存后填报页自动更新 ===== -->
+      <div class="card pad" id="rosterPanel" style="margin-top:12px;display:none">
+        <h3 class="ct">管理劳务队日报填报页<span class="ct-r" id="rosterState">编辑后点「保存并同步到填报页」</span></h3>
+        <div class="hint" style="margin-bottom:8px">在这里维护 <b>劳务公司 → 下属队伍</b> 名单和填报公告。保存后，劳务队打开填报页时公司、队伍会直接变成下拉选项（也保留「手动填写其他…」），公告会显示在填报页顶部。</div>
+        <div class="field" style="margin-bottom:10px">
+          <label>填报页公告（可留空，显示在填报页顶部）</label>
+          <textarea id="tdNotice" rows="2" placeholder="例如：每天 18:30 前提交日报；照片至少拍 2 张（施工部位 + 全景）。"></textarea>
+        </div>
+        <div id="rosterEditor"></div>
+        <div class="row mt-s" style="flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn btn-sm" id="btnAddRosterCo">＋ 添加劳务公司</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnSaveRoster">保存并同步到填报页</button>
+          <button type="button" class="btn btn-sm" id="btnCloseRoster">收起</button>
         </div>
       </div>
 
       <div class="toolbar mt">
-        <div class="tr-seg" id="trMode"><button type="button" data-mode="date" class="on">按日期归纳</button><button type="button" data-mode="week">按周汇总</button></div>
         <select id="trCompany" style="min-width:150px"></select>
-        <select id="trWeek" style="min-width:180px"></select>
         <span id="trDateWrap" class="row" style="gap:5px;align-items:center">
           <button type="button" class="btn btn-sm" id="btnTrPrevDay" title="前一天">‹</button>
           <select id="trDate" style="min-width:150px"></select>
           <button type="button" class="btn btn-sm" id="btnTrNextDay" title="后一天">›</button>
         </span>
         <div class="spacer"></div>
-        <button class="btn btn-sm" id="btnTeamExport">导出 CSV</button>
+        <button class="btn btn-sm" id="btnTeamExport">导出当日 CSV</button>
       </div>
 
       <!-- 按日期归纳 -->
@@ -705,16 +703,6 @@ iframe[src*="comment.doubao.link"],
         <div class="tr-kpis mt" id="trDateKpis"></div>
         <div class="card pad mt"><h3 class="ct">当日工种人数汇总<span class="ct-r" id="trDateTradesTotal"></span></h3><div class="tr-chips" id="trDateTrades"></div></div>
         <div id="trDateTeams"></div>
-      </div>
-
-      <!-- 按周汇总 -->
-      <div id="trWeekPane" style="display:none">
-        <div class="tr-kpis mt" id="trKpis"></div>
-        <div class="grid g2 mt">
-          <div class="card pad"><h3 class="ct">劳务公司人员投入对比<span class="ct-r">人·天</span></h3><div class="tr-rank" id="trRank"></div></div>
-          <div class="card pad"><h3 class="ct">周次汇总<span class="ct-r">点一行可切换查看</span></h3><div class="tr-tblwrap" id="trWeeks"></div></div>
-        </div>
-        <div id="trTeams" style="margin-top:13px"></div>
       </div>
 
       <input type="file" id="fileReportPhotos" accept="image/*" multiple hidden>
@@ -975,6 +963,8 @@ const SEED_RECORDS = [
 const SEED_STATE = {
   version: 2,
   teamReports: [],
+  roster: [],
+  dailyNotice: '',
   project: {
     name: 'XX公路改建工程',
     section: '第X标段',
@@ -1129,6 +1119,9 @@ function normalize(s) {
     r.items.forEach(i => { i.qty = +i.qty || 0; });
   });
   if (!Array.isArray(s.teamReports)) s.teamReports = [];
+  if (!Array.isArray(s.roster)) s.roster = [];
+  s.roster = s.roster.filter(c => c && typeof c === 'object').map(c => ({ name: String(c.name || '').trim(), teams: Array.isArray(c.teams) ? c.teams.map(t => String(t || '').trim()).filter(Boolean) : [] })).filter(c => c.name);
+  s.dailyNotice = String(s.dailyNotice || '');
   if (!Array.isArray(s.teamDaily)) s.teamDaily = [];
   s.teamDaily = s.teamDaily.filter(x => x && typeof x === 'object').map(tdNorm).filter(x => x.team && x.date);
   s.teamReports = s.teamReports.filter(t => t && typeof t === 'object').map(t => {
@@ -2752,19 +2745,8 @@ function tdBuildReports() {
 }
 /* 本地粘贴的周报文字 + 云端日报 合并：同一公司同一队伍同一周，云端日报按天覆盖本地同一天 */
 function allTeamReports() {
-  const local = state.teamReports || [];
-  const byId = new Map(local.map(r => [r.id, r]));
-  tdBuildReports().forEach(cr => {
-    const lr = byId.get(cr.id);
-    if (!lr) { byId.set(cr.id, cr); return; }
-    const cloudDates = new Set(cr.days.map(d => d.date));
-    const localOnly = (lr.days || []).filter(d => !cloudDates.has(d.date));
-    byId.set(cr.id, Object.assign({}, lr, {
-      days: localOnly.concat(cr.days).sort((a, b) => a.date.localeCompare(b.date)),
-      _cloud: true, _cloudDays: cr._cloudDays, _local: true, updatedAt: cr.updatedAt || lr.updatedAt || ''
-    }));
-  });
-  return [...byId.values()];
+  /* v3.2：取消旧的「粘贴周报文字 / 按周汇总」，只展示云端日报 */
+  return tdBuildReports();
 }
 function tdHasLocal(id) { return (state.teamReports || []).some(x => x.id === id); }
 function tdCloudPhotosHTML(d) {
@@ -2872,6 +2854,78 @@ async function wbPullProject(silent) {
   } catch (e) { /* 离线时忽略 */ }
 }
 
+/* ===== 填报页管理（v3.2）：公司/队伍名册 + 公告 云端同步（team_daily 的 wb_roster 行） ===== */
+const WB_ROSTER_ID = 'wb_roster';
+let wbRosterPushing = false;
+function wbRosterLocalAt() { try { return +(localStorage.getItem('siteLog.rosterSyncAt') || 0); } catch (e) { return 0; } }
+function wbSetRosterAt(t) { try { localStorage.setItem('siteLog.rosterSyncAt', String(t || 0)); } catch (e) { } }
+function wbRosterPayload() {
+  return {
+    roster: (state.roster || []).map(c => ({ name: String(c.name || '').trim(), teams: (c.teams || []).map(t => String(t || '').trim()).filter(Boolean) })).filter(c => c.name),
+    notice: String(state.dailyNotice || '').trim()
+  };
+}
+async function wbPushRoster(force) {
+  if (wbRosterPushing) return false;
+  const { base, key } = wbBase(); if (!base || !key) return false;
+  wbRosterPushing = true;
+  try {
+    const now = Date.now();
+    const body = { id: WB_ROSTER_ID, company: '工作台设置', team: 'roster', date: '2025-01-01', trades: [], machines: [], work: JSON.stringify(Object.assign(wbRosterPayload(), { savedAt: now })), photos: [], other: '' };
+    const r = await fetch(`${base}/rest/v1/team_daily?on_conflict=id`, {
+      method: 'POST', headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined
+    });
+    if (r.ok) { wbSetRosterAt(now); wbUpdateRosterState('已同步到填报页 · ' + new Date(now).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })); return true; }
+    wbUpdateRosterState('同步失败（HTTP ' + r.status + '）');
+    return false;
+  } catch (e) { console.warn('名册同步失败', e); wbUpdateRosterState('同步失败，请检查网络'); return false; }
+  finally { wbRosterPushing = false; }
+}
+async function wbPullRoster(silent) {
+  const { base, key } = wbBase(); if (!base || !key) return;
+  try {
+    const r = await fetch(`${base}/rest/v1/team_daily?id=eq.${WB_ROSTER_ID}&select=work`, { headers: { apikey: key, Authorization: 'Bearer ' + key }, signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined });
+    if (!r.ok) return;
+    const rows = await r.json();
+    const row = Array.isArray(rows) && rows[0];
+    const localAt = wbRosterLocalAt();
+    const hasLocal = (state.roster || []).length > 0 || !!(state.dailyNotice || '').trim();
+    if (!row || !row.work) {
+      if (hasLocal) wbPushRoster(true);
+      return;
+    }
+    let d = null; try { d = JSON.parse(row.work); } catch (e) { return; }
+    const remoteAt = +(d && d.savedAt || 0);
+    if (d && remoteAt > localAt) {
+      state.roster = (Array.isArray(d.roster) ? d.roster : []).filter(c => c && String(c.name || '').trim()).map(c => ({ name: String(c.name).trim(), teams: Array.isArray(c.teams) ? c.teams.map(t => String(t || '').trim()).filter(Boolean) : [] }));
+      state.dailyNotice = String(d.notice || '').trim();
+      wbSetRosterAt(remoteAt);
+      persist(true);
+      renderRosterPanel(); renderTeams();
+      wbUpdateRosterState('已读取云端名册 · ' + new Date(remoteAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }));
+      if (!silent) toast('已同步填报页名册与公告');
+    } else if (hasLocal && localAt === 0) {
+      wbPushRoster(true);
+    }
+  } catch (e) { /* 离线忽略 */ }
+}
+function wbUpdateRosterState(t) { const el = $('#rosterState'); if (el) el.textContent = t; }
+function renderRosterPanel() {
+  const box = $('#rosterEditor'); if (!box) return;
+  const roster = Array.isArray(state.roster) ? state.roster : [];
+  box.innerHTML = roster.length ? roster.map((co, i) => `<div class="roster-item" data-ri="${i}" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.12)">
+      <div class="field" style="flex:1;min-width:200px;margin:0"><label>劳务公司名称</label><input type="text" data-rk="name" data-ri="${i}" value="${esc(co.name)}" placeholder="如：甘肃XX劳务有限公司" autocomplete="off"></div>
+      <div class="field" style="flex:2;min-width:240px;margin:0"><label>下属队伍（用顿号或逗号分隔）</label><input type="text" data-rk="teams" data-ri="${i}" value="${esc((co.teams || []).join('、'))}" placeholder="如：路基队伍、挡墙队伍" autocomplete="off"></div>
+      <button type="button" class="btn btn-sm btn-danger" data-rdel="${i}" style="margin-bottom:2px">删除</button>
+    </div>`).join('') : `<div class="hint">还没有劳务公司。点下面「＋ 添加劳务公司」建立名单；不建名单时填报页仍可手动填写公司、队伍。</div>`;
+  const nt = $('#tdNotice');
+  if (nt && document.activeElement !== nt) nt.value = state.dailyNotice || '';
+  const st = $('#rosterState');
+  if (st && !wbRosterLocalAt()) st.textContent = '编辑后点「保存并同步到填报页」';
+  else if (st && wbRosterLocalAt()) st.textContent = '上次同步 ' + new Date(wbRosterLocalAt()).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+}
+
 /* 总览大屏：今日劳务队卡片 */
 function tdRenderWallBox() {
   const box = $('#wallTeamBox'); if (!box) return;
@@ -2923,20 +2977,8 @@ function renderTeams() {
     + (hasNone ? `<option value="__none__"${trCompanySel === '__none__' ? ' selected' : ''}>（未填劳务公司）</option>` : '');
   compSel.value = trCompanySel;
   const base = all.filter(r => !trCompanySel || (trCompanySel === '__none__' ? !r.company : r.company === trCompanySel));
-  const weeks = [...new Set(base.map(r => r.weekStart))].sort().reverse();
-  if (trWeekSel === null) trWeekSel = weeks.length ? weeks[0] : 'all';
-  if (trWeekSel !== 'all' && !weeks.includes(trWeekSel)) trWeekSel = weeks.length ? weeks[0] : 'all';
-  const sel = $('#trWeek');
-  sel.innerHTML = weeks.map(w => `<option value="${w}"${w === trWeekSel ? ' selected' : ''}>${w} ~ ${trAddDate(w, 6)}</option>`).join('')
-    + (weeks.length ? `<option value="all"${trWeekSel === 'all' ? ' selected' : ''}>全部周（累计）</option>` : `<option value="all">暂无周报</option>`);
-  const dateMode = trMode === 'date';
-  $('#trDatePane').style.display = dateMode ? '' : 'none';
-  $('#trWeekPane').style.display = dateMode ? 'none' : '';
-  sel.style.display = dateMode ? 'none' : '';
-  $('#trDateWrap').style.display = dateMode ? '' : 'none';
-  document.querySelectorAll('#trMode button').forEach(b => b.classList.toggle('on', b.dataset.mode === trMode));
   updateBranding();
-  if (dateMode) renderTeamsByDate(base); else renderTeamsByWeek(base, weeks);
+  renderTeamsByDate(base);
 }
 
 /* =========================== 按日期归纳 =========================== */
@@ -2954,7 +2996,7 @@ function renderTeamsByDate(base) {
     dsel.innerHTML = `<option value="">暂无日期</option>`;
     kpiBox.innerHTML = `<div class="stat"><b>0<small> 家</small></b><span>当日劳务公司</span></div><div class="stat"><b>0<small> 支</small></b><span>当日在场队伍</span></div><div class="stat"><b>0<small> 人</small></b><span>当日合计人数</span></div><div class="stat"><b>0<small> 台</small></b><span>当日机械台数</span></div><div class="stat"><b>0<small> 张</small></b><span>照片留底</span></div>`;
     tradeBox.innerHTML = `<span class="hint">暂无数据</span>`; totalEl.textContent = '';
-    box.innerHTML = `<div class="card pad" style="margin-top:13px"><div class="tr-empty">还没有劳务队日报。把《劳务队日报填报页》发给各劳务公司（队伍）：每天在手机上填（公司 → 队伍 → 工种人数、机械及型号、工作量、照片留底）→ 点「提交日报」直接传到云端 → 这里就会自动按日期逐日归纳各公司、各队伍的情况，不用再发微信。也可以在上方粘贴《劳务队周报填报页》生成的周报文字（备用）。</div></div>`;
+    box.innerHTML = `<div class="card pad" style="margin-top:13px"><div class="tr-empty">还没有劳务队日报。把《劳务队日报填报页》发给各劳务公司（队伍）：每天在手机上填（公司 → 队伍 → 工种人数、机械及型号、工作量、照片留底）→ 点「提交日报」直接传到云端 → 这里就会自动按日期逐日归纳各公司、各队伍的情况，不用再发微信。</div></div>`;
     return;
   }
   const today = todayStr();
@@ -3129,28 +3171,21 @@ function trDayDetailHTML(r, d) {
   </div>`;
 }
 
-/* =========================== 导出 CSV =========================== */
+/* =========================== 导出 CSV（按日期） =========================== */
 function exportTeamCSV() {
-  const all = allTeamReports();
-  let list = all.filter(r => !trCompanySel || (trCompanySel === '__none__' ? !r.company : r.company === trCompanySel));
-  if (trMode === 'week' && trWeekSel && trWeekSel !== 'all') list = list.filter(r => r.weekStart === trWeekSel);
-  if (!list.length) { toast('没有可导出的周报'); return; }
-  const head = ['劳务公司', '队伍名称', '周次起始', '周次结束', '日期', '星期', '工种人数', '合计人数', '机械（名称/型号/数量）', '完成工作量', '照片留底（张）', '队伍报备照片（张）', '其他备注'];
-  const rows = [];
-  list.slice().sort((a, b) => a.weekStart.localeCompare(b.weekStart) || (a.company || '').localeCompare(b.company || '', 'zh-CN') || a.team.localeCompare(b.team, 'zh-CN')).forEach(r => {
-    const days = (r.days || []).slice().sort((a, b) => a.date.localeCompare(b.date));
-    if (!days.length) { rows.push([r.company || '', r.team, r.weekStart, r.weekEnd, '', '', '', '', '', '', '', '', r.other || '']); return; }
-    days.forEach(d => {
-      const tradesText = (d.trades || []).length ? d.trades.map(t => `${t.trade}${nf(t.count)}人`).join('、') : '';
-      const macsText = (d.machines || []).map(m => `${m.name}${m.model ? ' ' + m.model : ''} ${nf(m.count)}${m.unit || '台'}`).join('、');
-      const cnt = trDayCount(d);
-      const att = Array.isArray(d.cloudPhotos) ? d.cloudPhotos.length : (r.photos || []).filter(p => p.date === d.date).length;
-      rows.push([r.company || '', r.team, r.weekStart, r.weekEnd, d.date, weekOf(d.date), tradesText, cnt === null ? '' : nf(cnt), macsText, d.work || '', att, d.photoNote || '', Array.isArray(d.cloudPhotos) ? (d.other || r.other || '') : (r.other || '')]);
-    });
+  let list = (state.teamDaily || []).filter(r => !trCompanySel || (trCompanySel === '__none__' ? !r.company : r.company === trCompanySel));
+  if (trDateSel) list = list.filter(r => r.date === trDateSel);
+  if (!list.length) { toast('当前筛选下没有可导出的日报'); return; }
+  const head = ['日期', '星期', '劳务公司', '队伍名称', '工种人数', '合计人数', '机械（名称/型号/数量）', '完成工作量', '照片留底（张）', '其他备注'];
+  const rows = list.slice().sort((a, b) => b.date.localeCompare(a.date) || (a.company || '').localeCompare(b.company || '', 'zh-CN') || a.team.localeCompare(b.team, 'zh-CN')).map(r => {
+    const tradesText = (r.trades || []).length ? r.trades.map(t => `${t.trade}${nf(t.count)}人`).join('、') : '';
+    const total = (r.trades || []).reduce((a, t) => a + (+t.count || 0), 0);
+    const macsText = (r.machines || []).map(m => `${m.name}${m.model ? ' ' + m.model : ''} ${nf(m.count)}${m.unit || '台'}`).join('、');
+    return [r.date, weekOf(r.date), r.company || '', r.team, tradesText, total, macsText, r.work || '', (r.photos || []).length, r.other || ''];
   });
   const csv = [head, ...rows].map(row => row.map(c => `"${String(c == null ? '' : c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
-  download(`劳务公司周报_${todayStr()}.csv`, '\ufeff' + csv, 'text/csv;charset=utf-8');
-  toast(`已导出 ${list.length} 份周报`);
+  download(`劳务队日报_${trDateSel || todayStr()}.csv`, '\ufeff' + csv, 'text/csv;charset=utf-8');
+  toast(`已导出 ${rows.length} 条日报`);
 }
 
 /* =========================== 事件绑定 =========================== */
@@ -3173,29 +3208,7 @@ function trOpenPhotoPicker(reportId, date) {
 }
 
 function bindTeams() {
-  $('#btnTeamParse').addEventListener('click', () => {
-    const ta = $('#teamReportInput');
-    const text = ta.value || '';
-    if (!text.trim()) { toast('先把周报文字粘贴进来'); return; }
-    const reps = parseTeamReportText(text);
-    if (!reps.length) { toast('没识别到周报内容，请粘贴填报页生成的完整文字（含「公司：」「队伍：」）'); return; }
-    let add = 0, upd = 0;
-    reps.forEach(rep => {
-      const i = state.teamReports.findIndex(x => x.id === rep.id);
-      if (i < 0) { state.teamReports.push(rep); add++; }
-      else { state.teamReports[i] = Object.assign({}, rep, { updatedAt: new Date().toISOString(), photos: (state.teamReports[i].photos || []) }); upd++; }
-    });
-    state.teamReports.sort((a, b) => b.weekStart.localeCompare(a.weekStart) || (a.company || '').localeCompare(b.company || '', 'zh-CN') || a.team.localeCompare(b.team, 'zh-CN'));
-    trWeekSel = reps.map(r => r.weekStart).sort().pop();
-    trDateSel = reps.reduce((mx, r) => { (r.days || []).forEach(d => { if (!mx || d.date > mx) mx = d.date; }); return mx; }, '');
-    ta.value = '';
-    persist(); renderAll();
-    toast(`已汇总：新增 ${add} 份，更新 ${upd} 份`);
-  });
-  $('#btnTeamClearInput').addEventListener('click', () => { $('#teamReportInput').value = ''; });
-  $('#trWeek').addEventListener('change', e => { trWeekSel = e.target.value; renderTeams(); });
   $('#trCompany').addEventListener('change', e => { trCompanySel = e.target.value; trDateSel = null; renderTeams(); });
-  $('#trMode').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (!b) return; trMode = b.dataset.mode; renderTeams(); });
   $('#trDate').addEventListener('change', e => { trDateSel = e.target.value; renderTeams(); });
   const stepDay = n => {
     const i = trDatesCur.indexOf(trDateSel); if (i < 0) return;
@@ -3206,8 +3219,62 @@ function bindTeams() {
   };
   $('#btnTrPrevDay').addEventListener('click', () => stepDay(1));
   $('#btnTrNextDay').addEventListener('click', () => stepDay(-1));
-  $('#trWeeks').addEventListener('click', e => { const row = e.target.closest('[data-week]'); if (!row) return; trWeekSel = row.dataset.week; renderTeams(); });
   $('#btnTeamExport').addEventListener('click', exportTeamCSV);
+
+  /* ===== 填报页管理（公司/队伍名册 + 公告） ===== */
+  const rp = $('#rosterPanel');
+  const btnMR = $('#btnManageRoster');
+  if (btnMR) btnMR.addEventListener('click', () => {
+    if (!rp) return;
+    if (rp.style.display === 'none') { rp.style.display = ''; renderRosterPanel(); rp.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else rp.style.display = 'none';
+  });
+  const btnCR = $('#btnCloseRoster');
+  if (btnCR) btnCR.addEventListener('click', () => { if (rp) rp.style.display = 'none'; });
+  const btnAR = $('#btnAddRosterCo');
+  if (btnAR) btnAR.addEventListener('click', () => {
+    if (!Array.isArray(state.roster)) state.roster = [];
+    state.roster.push({ name: '', teams: [] });
+    renderRosterPanel();
+    const inputs = $$('#rosterEditor [data-rk="name"]'); if (inputs.length) inputs[inputs.length - 1].focus();
+  });
+  const reBox = $('#rosterEditor');
+  if (reBox) {
+    reBox.addEventListener('input', e => {
+      const t = e.target, i = +t.dataset.ri;
+      if (isNaN(i) || !state.roster[i]) return;
+      if (t.dataset.rk === 'name') state.roster[i].name = t.value;
+      else if (t.dataset.rk === 'teams') state.roster[i].teams = t.value.split(/[,，、;；\n]+/).map(s => s.trim()).filter(Boolean);
+    });
+    reBox.addEventListener('click', e => {
+      const d = e.target.closest('[data-rdel]'); if (!d) return;
+      const i = +d.dataset.rdel; if (!state.roster[i]) return;
+      const nm = state.roster[i].name || '这家劳务公司';
+      if (!confirm(`确定删除「${nm}」及其下属队伍名单？`)) return;
+      state.roster.splice(i, 1); renderRosterPanel();
+    });
+  }
+  const ntEl = $('#tdNotice');
+  if (ntEl) ntEl.addEventListener('input', e => { state.dailyNotice = e.target.value; });
+  const btnSR = $('#btnSaveRoster');
+  if (btnSR) btnSR.addEventListener('click', async () => {
+    const nt = $('#tdNotice'); state.dailyNotice = String(nt ? nt.value : '').trim();
+    const cleaned = (state.roster || []).map(c => ({ name: String(c.name || '').trim(), teams: (c.teams || []).map(t => String(t || '').trim()).filter(Boolean) })).filter(c => c.name);
+    const merged = [];
+    cleaned.forEach(c => {
+      const ex = merged.find(x => x.name === c.name);
+      if (ex) c.teams.forEach(t => { if (!ex.teams.includes(t)) ex.teams.push(t); });
+      else merged.push({ name: c.name, teams: [...new Set(c.teams)] });
+    });
+    state.roster = merged;
+    persist(true); renderRosterPanel();
+    if (typeof wbPushRoster === 'function') {
+      const ok = await wbPushRoster(true);
+      if (ok) toast('已保存，并同步到劳务队日报填报页');
+      else toast('已保存到本机，但同步云端失败，请检查网络后重试');
+    }
+  });
+  if (typeof renderRosterPanel === 'function') renderRosterPanel();
 
   const onClick = async e => {
     const delR = e.target.closest('[data-del-report]');
@@ -3230,7 +3297,6 @@ function bindTeams() {
     }
   };
   $('#trDateTeams').addEventListener('click', onClick);
-  $('#trTeams').addEventListener('click', onClick);
 
   $('#fileReportPhotos').addEventListener('change', async e => {
     const files = Array.from(e.target.files || []);
@@ -3286,11 +3352,12 @@ async function init() {
   updateTdStatus();
   setTimeout(() => tdFetch(true), 300);
   wbPullProject(true);
+  wbPullRoster(true);
   $('#saveState').textContent = '已保存';
 }
 function updateBranding() {
   $('#brandProject').textContent = state.project.name || '未命名项目';
-  $('#tbSub').textContent = `${state.project.name || '未命名项目'}${state.project.phase ? ' · ' + state.project.phase : ''}　|　共 ${state.records.length} 天记录${state.teamReports && state.teamReports.length ? ' · 周报 ' + state.teamReports.length + ' 份' : ''}${state.teamDaily && state.teamDaily.length ? ' · 云端日报 ' + state.teamDaily.length + ' 条' : ''}`;
+  $('#tbSub').textContent = `${state.project.name || '未命名项目'}${state.project.phase ? ' · ' + state.project.phase : ''}　|　共 ${state.records.length} 天记录${state.teamDaily && state.teamDaily.length ? ' · 云端日报 ' + state.teamDaily.length + ' 条' : ''}`;
 }
 init();
 </script>

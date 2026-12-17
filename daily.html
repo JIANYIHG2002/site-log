@@ -156,6 +156,8 @@ textarea{resize:vertical;line-height:1.55}
 .netbar.bad{background:#fdf1ee;border-color:#f3c4bc;color:#9c3125}
 .netbar.load{background:#eef4fb;border-color:#cfe1f5;color:#255a8f}
 .netbar .nb-dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;margin-top:5px;background:currentColor}
+.notice{display:none;margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#fff8e8;border:1px solid #f1d9a8;color:#7a5310;font-size:12.5px;line-height:1.6}
+.notice b{display:block;font-size:12px;color:#8a5b08;margin-bottom:2px}
 .foot-hint{font-size:11px;color:var(--muted-2);text-align:center;padding:16px 10px 4px;line-height:1.7}
 </style>
 <style id="hidePlatformOverlayStyle">
@@ -177,15 +179,18 @@ iframe[src*="comment.doubao.link"],
 <div class="wrap">
 
   <div class="netbar" id="netBar"><span class="nb-dot"></span><span id="netBarTxt"></span></div>
+  <div class="notice" id="noticeBox"></div>
 
   <div class="card">
     <h3 class="ct"><span>① 劳务公司与队伍</span><span class="ct-r">先公司、后队伍</span></h3>
     <div class="field">
       <label>劳务公司名称 <em>*</em></label>
+      <select id="companySel" style="display:none"></select>
       <input type="text" id="companyName" list="companyList" placeholder="例如：甘肃XX劳务有限公司" autocomplete="off">
     </div>
     <div class="field">
       <label>队伍名称 <em>*</em></label>
+      <select id="teamSel" style="display:none"></select>
       <input type="text" id="teamName" list="teamList" placeholder="例如：路基队伍 / 挡墙队伍" autocomplete="off">
     </div>
     <div class="field">
@@ -357,6 +362,58 @@ const emptyTrade = () => ({ trade: '', count: '' });
 const emptyMachine = () => ({ name: '', model: '', count: '', unit: '台' });
 let form = { company: '', team: '', date: todayStr(), trades: [emptyTrade()], machines: [emptyMachine()], work: '', other: '', photos: [], existing: null, justSubmitted: false };
 let busy = false;
+/* 工作台「管理填报页」同步下来的名册与公告 */
+let roster = [];
+let rosterNotice = '';
+
+function syncRosterControls() {
+  const csel = $('#companySel'), cinp = $('#companyName'), tsel = $('#teamSel'), tinp = $('#teamName');
+  if (!csel || !tsel) return;
+  if (!roster.length) {
+    csel.style.display = 'none'; cinp.style.display = '';
+    tsel.style.display = 'none'; tinp.style.display = '';
+    cinp.value = form.company || ''; tinp.value = form.team || '';
+    return;
+  }
+  csel.style.display = '';
+  csel.innerHTML = `<option value="">请选择劳务公司</option>` + roster.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('') + `<option value="__custom">手动填写其他公司…</option>`;
+  const co = roster.find(c => c.name === form.company);
+  if (co) { csel.value = co.name; cinp.style.display = 'none'; }
+  else if (form.company) { csel.value = '__custom'; cinp.style.display = ''; cinp.value = form.company; }
+  else { csel.value = ''; cinp.style.display = 'none'; cinp.value = ''; }
+
+  const teams = co ? (co.teams || []) : [];
+  if (co && teams.length) {
+    tsel.style.display = '';
+    tsel.innerHTML = `<option value="">请选择队伍</option>` + teams.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('') + `<option value="__custom">手动填写其他队伍…</option>`;
+    if (teams.includes(form.team)) { tsel.value = form.team; tinp.style.display = 'none'; }
+    else if (form.team) { tsel.value = '__custom'; tinp.style.display = ''; tinp.value = form.team; }
+    else { tsel.value = ''; tinp.style.display = 'none'; tinp.value = ''; }
+  } else {
+    tsel.style.display = 'none'; tinp.style.display = '';
+    tinp.value = form.team || '';
+  }
+}
+
+async function loadRoster() {
+  try {
+    const r = await fetchT(`${CLOUD.url}/rest/v1/team_daily?id=eq.wb_roster&select=work`, { headers: { 'apikey': CLOUD.key, 'Authorization': 'Bearer ' + CLOUD.key } }, 8000);
+    if (!r.ok) return;
+    const rows = await r.json();
+    const row = Array.isArray(rows) && rows[0];
+    if (!row || !row.work) return;
+    let d = null; try { d = JSON.parse(row.work); } catch (e) { return; }
+    roster = (Array.isArray(d.roster) ? d.roster : []).filter(c => c && String(c.name || '').trim()).map(c => ({ name: cleanInline(c.name), teams: (Array.isArray(c.teams) ? c.teams : []).map(cleanInline).filter(Boolean) }));
+    rosterNotice = String(d.notice || '').trim();
+    const nb = $('#noticeBox');
+    if (nb) {
+      if (rosterNotice) { nb.innerHTML = '<b>填报通知</b><div>' + esc(rosterNotice).replace(/\n/g, '<br>') + '</div>'; nb.style.display = 'block'; }
+      else nb.style.display = 'none';
+    }
+    syncRosterControls();
+    if (form.company && form.team) fetchExisting(true);
+  } catch (e) { /* 离线时忽略，仍可手动填写 */ }
+}
 
 function saveDraft() {
   try {
@@ -680,6 +737,7 @@ async function init() {
     if (changed) { form.work = ''; form.other = ''; form.photos = []; form.existing = null; }
   }
   renderNameList();
+  syncRosterControls();
   $('#companyName').value = form.company;
   $('#teamName').value = form.team;
   $('#date').value = form.date;
@@ -696,6 +754,23 @@ async function init() {
   $('#companyName').addEventListener('blur', () => { rememberName('company', e_val('companyName')); renderNameList(); });
   $('#teamName').addEventListener('input', e => { form.team = e.target.value; saveDraft(); });
   $('#teamName').addEventListener('blur', () => { rememberName('team', e_val('teamName')); renderNameList(); });
+  const cselEl = $('#companySel'), tselEl = $('#teamSel');
+  if (cselEl) cselEl.addEventListener('change', e => {
+    const v = e.target.value;
+    if (v === '__custom') { form.company = ''; $('#companyName').style.display = ''; $('#companyName').value = ''; $('#companyName').focus(); }
+    else { form.company = v; $('#companyName').value = v; }
+    form.team = '';
+    form.existing = null; form.justSubmitted = false;
+    $('#existTip').classList.remove('on');
+    syncRosterControls(); saveDraft();
+  });
+  if (tselEl) tselEl.addEventListener('change', e => {
+    const v = e.target.value;
+    if (v === '__custom') { form.team = ''; $('#teamName').style.display = ''; $('#teamName').value = ''; $('#teamName').focus(); }
+    else { form.team = v; $('#teamName').value = v; }
+    saveDraft();
+    if (form.company && form.team) fetchExisting(true); else { form.existing = null; $('#existTip').classList.remove('on'); }
+  });
   $('#work').addEventListener('input', e => { form.work = e.target.value; saveDraft(); });
   $('#other').addEventListener('input', e => { form.other = e.target.value; saveDraft(); });
   $('#date').addEventListener('change', async e => {
@@ -786,6 +861,7 @@ async function init() {
     form = { company: comp, team: '', date: todayStr(), trades: [emptyTrade()], machines: [emptyMachine()], work: '', other: '', photos: [], existing: null, justSubmitted: false };
     $('#teamName').value = ''; $('#work').value = ''; $('#other').value = '';
     $('#date').value = form.date;
+    syncRosterControls();
     renderDateBox(); renderTradeRows(); renderMachineRows(); renderPhotos();
     $('#resultCard').classList.remove('on'); $('#existTip').classList.remove('on');
     saveDraft();
@@ -811,6 +887,7 @@ async function init() {
   // 打开页面时如果已经选好公司+队伍，顺带查一下当天是否已提交
   if (form.company && form.team) fetchExisting(true);
   netCheck();
+  loadRoster();
 }
 function e_val(id) { const el = $('#' + id); return el ? el.value : ''; }
 init();
