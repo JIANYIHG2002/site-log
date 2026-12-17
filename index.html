@@ -1136,6 +1136,8 @@ function normalize(s) {
     r.items.forEach(i => { i.qty = +i.qty || 0; });
   });
   if (!Array.isArray(s.teamReports)) s.teamReports = [];
+  /* v3.4 已删除记录的墓碑：同步时跳过云端残留，并把删除同步到云端，防止已删记录被云端拉回 */
+  s.deletedIds = Array.isArray(s.deletedIds) ? Array.from(new Set(s.deletedIds.map(String).filter(Boolean))) : [];
   if (!Array.isArray(s.roster)) s.roster = [];
   s.roster = s.roster.filter(c => c && typeof c === 'object').map(c => ({ name: String(c.name || '').trim(), teams: Array.isArray(c.teams) ? c.teams.map(t => String(t || '').trim()).filter(Boolean) : [] })).filter(c => c.name);
   s.dailyNotice = String(s.dailyNotice || '');
@@ -1810,7 +1812,20 @@ async function cloudSync(silent) {
     let added = 0, updated = 0;
     const byDate = new Map(state.records.map(x => [x.date, x]));
     let trAdded = 0, trUpdated = 0;
+    /* v3.4：先清理云端已被本机删除的记录（墓碑），避免拉取时把已删的示例数据/日志又拉回来 */
+    if (state.deletedIds && state.deletedIds.length) {
+      try {
+        const delIds = state.deletedIds.filter(id => /^[A-Za-z0-9_-]+$/.test(id));
+        if (delIds.length) {
+          const dr = await fetch(`${base}/rest/v1/logs?id=in.(${delIds.join(',')})`, { method: 'DELETE', headers: H });
+          if (dr.ok) state.deletedIds = state.deletedIds.filter(id => !delIds.includes(id));
+          else console.warn('云端删除已删记录失败', dr.status);
+        }
+      } catch (e) { console.warn('云端删除已删记录异常', e); }
+    }
+    const tomb = new Set(state.deletedIds || []);
     rows.forEach(row => {
+      if (tomb.has(row.id)) return;
       const p = row.payload;
       if (p && p.kind === 'teamReport' && p.id && p.weekStart) {
         p.updatedAt = p.updatedAt || row.updated_at || '';
@@ -2175,6 +2190,7 @@ function bindOnce() {
         const r = state.records.find(x => x.id === id);
         if (r) for (const f of r.photos) { try { await mediaDel(f.id); } catch (_) { } mediaCache.delete(f.id); }
         state.records = state.records.filter(x => x.id !== id);
+        state.deletedIds = Array.from(new Set((state.deletedIds || []).concat([id])));
         persist(); renderAll(); toast('已删除');
       }
       return;
@@ -2477,9 +2493,12 @@ function bindOnce() {
   $('#btnClearSeed').addEventListener('click', () => {
     const n = state.records.filter(r => r.seed).length;
     if (!n) { toast('没有示例数据'); return; }
-    if (!confirm(`删除 ${n} 条示例数据？`)) return;
+    if (!confirm(`删除 ${n} 条示例数据？删除后会同步清理云端，不再被拉回。`)) return;
+    const removedIds = state.records.filter(r => r.seed).map(r => r.id);
     state.records = state.records.filter(r => !r.seed);
-    persist(); renderAll(); toast('示例数据已删除');
+    state.deletedIds = Array.from(new Set((state.deletedIds || []).concat(removedIds)));
+    persist(); renderAll();
+    toast(cloud.session ? '示例数据已删除，正在同步清理云端…' : '示例数据已删除（登录云同步后会自动清理云端副本）');
   });
   $('#btnClearAll').addEventListener('click', async () => {
     if (!confirm('清空全部记录、项目信息和影像？此操作不可恢复，建议先导出备份。')) return;
@@ -2487,7 +2506,9 @@ function bindOnce() {
     try { const all = await mediaAll(); for (const m of all) { try { await mediaDel(m.id); } catch (_) { } } } catch (e) { }
     mediaCache.clear(); urlCache.clear();
     try { localStorage.removeItem(LS_KEY); } catch (e) { }
+    const oldIds = (state.records || []).map(r => r.id).concat(state.deletedIds || []);
     state = defaultState();
+    state.deletedIds = Array.from(new Set(oldIds.filter(Boolean)));
     persist(); renderAll(); newDraft(todayStr()); refreshFilters(); toast('已清空');
   });
 
