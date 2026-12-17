@@ -1827,6 +1827,8 @@ async function cloudSync(silent) {
     rows.forEach(row => {
       if (tomb.has(row.id)) return;
       const p = row.payload;
+      /* v3.5：示例数据只作本机演示，不参与云同步（不上传也不拉取），避免多设备互相把示例数据传回来 */
+      if (p && p.seed) return;
       if (p && p.kind === 'teamReport' && p.id && p.weekStart) {
         p.updatedAt = p.updatedAt || row.updated_at || '';
         const li = state.teamReports.findIndex(x => x.id === p.id);
@@ -1850,7 +1852,7 @@ async function cloudSync(silent) {
       payload: tr,
       updated_at: tr.updatedAt || new Date().toISOString()
     }));
-    const payload = state.records.map(rec => ({
+    const payload = state.records.filter(rec => !rec.seed).map(rec => ({
       id: rec.id,
       user_id: uid_,
       date: rec.date,
