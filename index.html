@@ -242,6 +242,19 @@ table input:focus,table select:focus{background:#fff}
 .donut-wrap svg{width:132px;height:132px;flex:0 0 132px}
 
 /* ---------- 提示 ---------- */
+/* v3.3 编辑日报弹窗 */
+.td-edit-mask{position:fixed;inset:0;background:rgba(6,11,18,.58);display:none;z-index:95;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.td-edit-mask.on{display:flex}
+.td-edit-dlg{background:var(--card,#fff);color:var(--text,#1c2b3a);border-radius:12px;width:100%;max-width:680px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.td-edit-dlg .ed-row{display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.td-edit-dlg .ed-row input{flex:1;min-width:90px}
+.td-edit-dlg .ed-row select{flex:0 0 68px;width:68px}
+.td-edit-dlg .ed-row input[type=number]{flex:0 0 74px;width:74px}
+.td-edit-dlg .ed-x{flex:0 0 28px;width:28px;height:28px;border-radius:6px;border:1px solid var(--line,#d6dfea);background:#fff;color:#c0392b;cursor:pointer;line-height:1}
+.td-edit-dlg .ed-ph{position:relative;display:inline-block}
+.td-edit-dlg .ed-ph img{width:74px;height:74px;object-fit:cover;border-radius:8px;border:1px solid var(--line,#d6dfea)}
+.td-edit-dlg .ed-ph button{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;border:0;background:#d0473f;color:#fff;cursor:pointer;line-height:1}
+
 .toast{
   position:fixed;left:50%;bottom:30px;transform:translate(-50%,16px);z-index:100;
   background:#12324f;color:#fff;font-size:13px;padding:9px 18px;border-radius:9px;
@@ -665,25 +678,8 @@ iframe[src*="comment.doubao.link"],
           <div class="td-top-txt">把《劳务队日报填报页》发给各劳务公司（队伍），他们每天在手机上填 <b>公司 → 队伍 → 工种人数 / 机械型号 / 工作量 / 照片留底</b> 并点「提交日报」，这里就会自动按日期归纳汇总，<b>不用发微信、不用粘贴文字</b>。同一公司同一队伍同一天以最后一次提交为准。</div>
           <div class="td-top-acts">
             <button type="button" class="btn btn-sm btn-primary" id="btnTdRefresh">刷新云端日报</button>
-            <button type="button" class="btn btn-sm" id="btnManageRoster">管理填报页</button>
             <a class="btn btn-sm" id="lnkTdDaily" href="https://jianyihg2002.github.io/site-log/daily.html" target="_blank" rel="noopener">打开日报填报页</a>
           </div>
-        </div>
-      </div>
-
-      <!-- ===== 填报页管理（v3.2）：管理劳务公司/队伍名册与公告，保存后填报页自动更新 ===== -->
-      <div class="card pad" id="rosterPanel" style="margin-top:12px;display:none">
-        <h3 class="ct">管理劳务队日报填报页<span class="ct-r" id="rosterState">编辑后点「保存并同步到填报页」</span></h3>
-        <div class="hint" style="margin-bottom:8px">在这里维护 <b>劳务公司 → 下属队伍</b> 名单和填报公告。保存后，劳务队打开填报页时公司、队伍会直接变成下拉选项（也保留「手动填写其他…」），公告会显示在填报页顶部。</div>
-        <div class="field" style="margin-bottom:10px">
-          <label>填报页公告（可留空，显示在填报页顶部）</label>
-          <textarea id="tdNotice" rows="2" placeholder="例如：每天 18:30 前提交日报；照片至少拍 2 张（施工部位 + 全景）。"></textarea>
-        </div>
-        <div id="rosterEditor"></div>
-        <div class="row mt-s" style="flex-wrap:wrap;gap:8px">
-          <button type="button" class="btn btn-sm" id="btnAddRosterCo">＋ 添加劳务公司</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btnSaveRoster">保存并同步到填报页</button>
-          <button type="button" class="btn btn-sm" id="btnCloseRoster">收起</button>
         </div>
       </div>
 
@@ -706,6 +702,27 @@ iframe[src*="comment.doubao.link"],
       </div>
 
       <input type="file" id="fileReportPhotos" accept="image/*" multiple hidden>
+
+      <!-- ===== 编辑云端日报弹窗（v3.3） ===== -->
+      <div class="td-edit-mask" id="tdEditMask">
+        <div class="td-edit-dlg">
+          <h3 class="ct">编辑劳务队日报<span class="ct-r" id="edMeta"></span></h3>
+          <div class="grid g3">
+            <div class="field"><label>劳务公司</label><input type="text" id="edCompany" placeholder="劳务公司名称"></div>
+            <div class="field"><label>队伍名称</label><input type="text" id="edTeam" placeholder="如：路基队伍"></div>
+            <div class="field"><label>日报日期</label><input type="date" id="edDate"></div>
+          </div>
+          <div class="field"><label>人数（按工种）</label><div id="edTrades"></div><button type="button" class="btn btn-sm" id="edAddTrade">＋ 添加工种</button></div>
+          <div class="field"><label>机械（名称 · 型号 · 数量）</label><div id="edMachines"></div><button type="button" class="btn btn-sm" id="edAddMachine">＋ 添加机械</button></div>
+          <div class="field"><label>完成工作量</label><input type="text" id="edWork"></div>
+          <div class="field"><label>其他备注</label><textarea id="edOther" rows="2"></textarea></div>
+          <div class="field"><label>照片留底（点 × 删除该照片）</label><div class="tr-photos" id="edPhotos"></div></div>
+          <div class="row-end" style="margin-top:12px;gap:8px">
+            <button type="button" class="btn btn-sm" id="edCancel">取消</button>
+            <button type="button" class="btn btn-sm btn-primary" id="edSave">保存修改</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ================= 影像库 ================= -->
@@ -2720,7 +2737,7 @@ function tdFmtTime(iso) {
 }
 function tdDayOf(row) {
   return {
-    date: row.date, trades: row.trades || [], legacyCount: null, machines: row.machines || [],
+    id: row.id || '', date: row.date, trades: row.trades || [], legacyCount: null, machines: row.machines || [],
     work: row.work || '', photoNote: (row.photos || []).length,
     cloudPhotos: row.photos || [], updatedAt: row.updatedAt || '', other: row.other || ''
   };
@@ -2963,6 +2980,124 @@ function tdRenderWallBox() {
   box.innerHTML = head + kHTML + cHTML;
 }
 
+/* ===== v3.3 编辑 / 删除 劳务队上传的云端日报 ===== */
+function tdDailyId(company, team, date) {
+  let h = 5381; const s = String(company || '') + '|' + String(team || '');
+  for (const ch of s) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0;
+  return 'td_' + String(date).replace(/-/g, '') + '_' + h.toString(36);
+}
+let tdEditState = null;
+function tdEditTradesHTML() {
+  const tr = tdEditState.trades.length ? tdEditState.trades : [{ trade: '', count: '' }];
+  return tr.map((t, i) => `<div class="ed-row"><input type="text" class="ed-trade" data-i="${i}" value="${esc(t.trade)}" placeholder="工种（如 钢筋工）"><input type="number" class="ed-tcount" data-i="${i}" min="0" value="${esc(t.count)}" placeholder="人数"><button type="button" class="ed-x" data-ed-del-trade="${i}" title="删除">×</button></div>`).join('');
+}
+function tdEditMachinesHTML() {
+  const ms = tdEditState.machines.length ? tdEditState.machines : [{ name: '', model: '', count: '', unit: '台' }];
+  return ms.map((m, i) => `<div class="ed-row"><input type="text" class="ed-mname" data-i="${i}" value="${esc(m.name)}" placeholder="名称"><input type="text" class="ed-mmodel" data-i="${i}" value="${esc(m.model)}" placeholder="型号"><input type="number" class="ed-mcount" data-i="${i}" min="0" value="${esc(m.count)}" placeholder="数量"><select class="ed-munit" data-i="${i}">${['台', '辆', '套', '组', '部'].map(u => `<option${u === (m.unit || '台') ? ' selected' : ''}>${u}</option>`).join('')}</select><button type="button" class="ed-x" data-ed-del-machine="${i}" title="删除">×</button></div>`).join('');
+}
+function tdEditPhotosHTML() {
+  const ps = tdEditState.photos || [];
+  if (!ps.length) return `<span class="hint">暂无照片</span>`;
+  return ps.map((p, i) => `<span class="ed-ph"><a href="${esc(tdPhotoURL(p.path))}" target="_blank" rel="noopener"><img src="${esc(tdPhotoURL(p.path))}" alt="" loading="lazy"></a><button type="button" data-ed-del-photo="${i}" title="删除这张照片">×</button></span>`).join('');
+}
+function tdOpenEdit(id) {
+  const row = (state.teamDaily || []).find(x => x.id === id);
+  if (!row) { toast('这条日报不在当前列表，请先刷新'); return; }
+  tdEditState = {
+    id: row.id, company: row.company, team: row.team, date: row.date,
+    trades: (row.trades || []).map(t => ({ trade: t.trade, count: t.count })),
+    machines: (row.machines || []).map(m => ({ name: m.name, model: m.model, count: m.count, unit: m.unit || '台' })),
+    work: row.work || '', other: row.other || '',
+    photos: (row.photos || []).map(p => ({ path: p.path, name: p.name || '' })),
+    removedPhotos: []
+  };
+  const mask = $('#tdEditMask'); if (!mask) return;
+  $('#edCompany').value = tdEditState.company;
+  $('#edTeam').value = tdEditState.team;
+  $('#edDate').value = tdEditState.date;
+  $('#edWork').value = tdEditState.work;
+  $('#edOther').value = tdEditState.other;
+  $('#edMeta').textContent = '提交时间 ' + (tdFmtTime(row.updatedAt) || '—');
+  $('#edTrades').innerHTML = tdEditTradesHTML();
+  $('#edMachines').innerHTML = tdEditMachinesHTML();
+  $('#edPhotos').innerHTML = tdEditPhotosHTML();
+  mask.classList.add('on');
+}
+function tdCloseEdit() { const m = $('#tdEditMask'); if (m) m.classList.remove('on'); tdEditState = null; }
+async function tdDeleteCloudPhoto(path) {
+  try {
+    const { base, key } = wbBase(); if (!base || !path) return;
+    const u = `${base}/storage/v1/object/team_photos/${String(path).split('/').map(encodeURIComponent).join('/')}`;
+    await fetch(u, { method: 'DELETE', headers: { apikey: key, Authorization: 'Bearer ' + key }, signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined });
+  } catch (e) { /* 照片文件删不掉不影响日报记录 */ }
+}
+async function tdSaveEdit() {
+  if (!tdEditState) return;
+  const base = wbBase();
+  const company = String($('#edCompany').value || '').trim();
+  const team = String($('#edTeam').value || '').trim();
+  const date = String($('#edDate').value || '').trim();
+  if (!company) { toast('劳务公司不能为空'); return; }
+  if (!team) { toast('队伍名称不能为空'); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('日期不对'); return; }
+  const trades = [];
+  for (const el of $$('#edTrades .ed-row')) {
+    const nm = String($('.ed-trade', el).value || '').trim();
+    const c = String($('.ed-tcount', el).value || '').trim();
+    if (nm && c !== '' && /^\d+(\.\d+)?$/.test(c)) trades.push({ trade: nm, count: +c });
+    else if (nm && c === '') { toast(`工种「${nm}」还没填人数`); return; }
+  }
+  const machines = [];
+  for (const el of $$('#edMachines .ed-row')) {
+    const nm = String($('.ed-mname', el).value || '').trim();
+    const md = String($('.ed-mmodel', el).value || '').trim();
+    const c = String($('.ed-mcount', el).value || '').trim();
+    const un = $('.ed-munit', el).value || '台';
+    if (nm && c !== '' && /^\d+(\.\d+)?$/.test(c)) machines.push({ name: nm, model: md, count: +c, unit: un });
+    else if (nm && c === '') machines.push({ name: nm, model: md, count: 1, unit: un });
+  }
+  const work = String($('#edWork').value || '').trim();
+  const other = String($('#edOther').value || '').trim();
+  const newId = tdDailyId(company, team, date);
+  const oldId = tdEditState.id;
+  const payload = { id: newId, company, team, date, trades, machines, work, other, photos: tdEditState.photos.map(p => ({ path: p.path, name: p.name || '' })), updated_at: new Date().toISOString() };
+  const btn = $('#edSave'); const oldTxt = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
+  try {
+    const r = await fetch(`${base.base}/rest/v1/team_daily?on_conflict=id`, {
+      method: 'POST', headers: { apikey: base.key, Authorization: 'Bearer ' + base.key, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(payload), signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined
+    });
+    if (!r.ok) { let t = ''; try { t = await r.text(); } catch (e) { } throw new Error('保存失败 ' + r.status + (t ? ' ' + t.slice(0, 60) : '')); }
+    if (newId !== oldId) {
+      const rd = await fetch(`${base.base}/rest/v1/team_daily?id=eq.${encodeURIComponent(oldId)}`, { method: 'DELETE', headers: { apikey: base.key, Authorization: 'Bearer ' + base.key }, signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
+      if (!rd.ok) toast('新内容已保存；原记录清理失败，请刷新后手动删除旧记录');
+    }
+    for (const p of (tdEditState.removedPhotos || [])) await tdDeleteCloudPhoto(p.path);
+    const rowId = newId;
+    tdCloseEdit();
+    await tdFetch(true);
+    if (!(state.teamDaily || []).some(x => x.id === rowId)) { /* 若日期被改到别的日期，下面仅提示 */ }
+    toast('修改已保存到云端');
+  } catch (e) {
+    console.error(e);
+    toast('保存失败：' + String(e && e.message || e).slice(0, 80));
+  } finally { if (btn) { btn.disabled = false; btn.textContent = oldTxt || '保存修改'; } }
+}
+async function tdDeleteDaily(id) {
+  const row = (state.teamDaily || []).find(x => x.id === id);
+  if (!row) { toast('这条日报不在当前列表，请先刷新'); return; }
+  if (!confirm(`确定删除「${row.company || '未填公司'} · ${row.team}」${row.date} 的日报？删除后不可恢复（照片一并删除）。`)) return;
+  const { base, key } = wbBase();
+  try {
+    const r = await fetch(`${base}/rest/v1/team_daily?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: { apikey: key, Authorization: 'Bearer ' + key }, signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
+    if (!r.ok) { let t = ''; try { t = await r.text(); } catch (e) { } throw new Error('删除失败 ' + r.status + (t ? ' ' + t.slice(0, 60) : '')); }
+    for (const p of (row.photos || [])) await tdDeleteCloudPhoto(p.path);
+    await tdFetch(true);
+    toast('已删除该日报');
+  } catch (e) { console.error(e); toast('删除失败：' + String(e && e.message || e).slice(0, 80)); }
+}
+
 /* =========================== 渲染入口 =========================== */
 function renderTeams() {
   const compSel = $('#trCompany'); if (!compSel) return;
@@ -3058,7 +3193,7 @@ function trDayCardHTML(r, d) {
     <div class="tr-head">
       <div><b class="tr-team">${esc(r.team)}</b><span class="tr-week-tag">${esc(tag)}</span></div>
       <span class="spacer"></span>
-      ${isCloud ? `<span class="tr-badge td-badge">${phCount ? '照片 ' + phCount + ' 张' : '日报直报'}</span>` : `<button type="button" class="btn btn-sm" data-add-photos="${esc(r.id)}" data-date="${date}">＋ 照片留底</button>`}
+      ${isCloud ? `<button type="button" class="btn btn-sm" data-td-edit="${esc(d.id)}">编辑</button><button type="button" class="btn btn-sm btn-danger" data-td-del="${esc(d.id)}">删除</button><span class="tr-badge td-badge">${phCount ? '照片 ' + phCount + ' 张' : '日报直报'}</span>` : `<button type="button" class="btn btn-sm" data-add-photos="${esc(r.id)}" data-date="${date}">＋ 照片留底</button>`}
       ${hasLocal ? `<button type="button" class="btn btn-sm btn-danger" data-del-report="${esc(r.id)}" title="删除本地粘贴的周报">删周报</button>` : ''}
     </div>
     <div class="tr-drow">
@@ -3276,7 +3411,60 @@ function bindTeams() {
   });
   if (typeof renderRosterPanel === 'function') renderRosterPanel();
 
+  /* ===== v3.3 编辑/删除 云端日报弹窗事件 ===== */
+  const tMask = $('#tdEditMask');
+  if (tMask) {
+    tMask.addEventListener('click', e => { if (e.target === tMask) tdCloseEdit(); });
+    $('#edCancel').addEventListener('click', tdCloseEdit);
+    $('#edSave').addEventListener('click', tdSaveEdit);
+    $('#edAddTrade').addEventListener('click', () => {
+      if (!tdEditState) return;
+      tdEditState.trades.push({ trade: '', count: '' });
+      $('#edTrades').innerHTML = tdEditTradesHTML();
+    });
+    $('#edAddMachine').addEventListener('click', () => {
+      if (!tdEditState) return;
+      tdEditState.machines.push({ name: '', model: '', count: '', unit: '台' });
+      $('#edMachines').innerHTML = tdEditMachinesHTML();
+    });
+    $('#edTrades').addEventListener('input', e => {
+      if (!tdEditState) return; const i = +e.target.dataset.i; if (isNaN(i) || !tdEditState.trades[i]) return;
+      if (e.target.classList.contains('ed-trade')) tdEditState.trades[i].trade = e.target.value;
+      else if (e.target.classList.contains('ed-tcount')) tdEditState.trades[i].count = e.target.value;
+    });
+    $('#edTrades').addEventListener('click', e => {
+      const d = e.target.closest('[data-ed-del-trade]'); if (!d || !tdEditState) return;
+      tdEditState.trades.splice(+d.dataset.edDelTrade, 1);
+      $('#edTrades').innerHTML = tdEditTradesHTML();
+    });
+    $('#edMachines').addEventListener('input', e => {
+      if (!tdEditState) return; const i = +e.target.dataset.i; if (isNaN(i) || !tdEditState.machines[i]) return;
+      if (e.target.classList.contains('ed-mname')) tdEditState.machines[i].name = e.target.value;
+      else if (e.target.classList.contains('ed-mmodel')) tdEditState.machines[i].model = e.target.value;
+      else if (e.target.classList.contains('ed-mcount')) tdEditState.machines[i].count = e.target.value;
+      else if (e.target.classList.contains('ed-munit')) tdEditState.machines[i].unit = e.target.value;
+    });
+    $('#edMachines').addEventListener('click', e => {
+      const d = e.target.closest('[data-ed-del-machine]'); if (!d || !tdEditState) return;
+      tdEditState.machines.splice(+d.dataset.edDelMachine, 1);
+      $('#edMachines').innerHTML = tdEditMachinesHTML();
+    });
+    $('#edPhotos').addEventListener('click', e => {
+      const d = e.target.closest('[data-ed-del-photo]'); if (!d || !tdEditState) return;
+      e.preventDefault(); e.stopPropagation();
+      const i = +d.dataset.edDelPhoto; if (!tdEditState.photos[i]) return;
+      if (!confirm('删除这张照片？保存修改后云端同步删除。')) return;
+      const p = tdEditState.photos.splice(i, 1)[0];
+      tdEditState.removedPhotos.push(p);
+      $('#edPhotos').innerHTML = tdEditPhotosHTML();
+    });
+  }
+
   const onClick = async e => {
+    const tdEd = e.target.closest('[data-td-edit]');
+    if (tdEd) { tdOpenEdit(tdEd.dataset.tdEdit); return; }
+    const tdDl = e.target.closest('[data-td-del]');
+    if (tdDl) { tdDeleteDaily(tdDl.dataset.tdDel); return; }
     const delR = e.target.closest('[data-del-report]');
     if (delR) { trDelReport(delR.dataset.delReport); return; }
     const addP = e.target.closest('[data-add-photos]');
